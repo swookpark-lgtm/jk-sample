@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" data-pc="1" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#efeff1">
-<title>JK 샘플의뢰서 (PC)</title>
+<title>JK 샘플의뢰서</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 <style>
@@ -435,9 +435,8 @@
   .te-layer.L-COLOR { border-left-color: var(--COLOR-b); } .te-layer.L-CC { border-left-color: var(--CC-b); }
 
   /* ================= PC · 가로 화면 (폭 1000px 이상) ================= */
-  @media all {   /* PC 버전: 항상 가로 디자인 */
+  @media (min-width: 1000px) {
     html { font-size: 15px; }
-    body { min-width: 1180px; }
     body { padding-bottom: 110px; }
     header.appbar { max-width: 1560px; padding: 20px 28px 4px; }
     .stats { max-width: 1560px; padding: 0 24px; grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: auto; }
@@ -3152,7 +3151,7 @@ function srLayout() {
   const reg = $('specReg'); if (reg.style.display !== 'block') return;
   const card = reg.querySelector('.act-card'), pane = $('srPane');
   const top = pane.getBoundingClientRect().top;
-  const wide = true;
+  const wide = matchMedia('(min-width: 1000px)').matches;
   const h = wide ? innerHeight - top * 2 : Math.max(120, card.getBoundingClientRect().top - top - 10);
   const was = szZoomed();
   pane.style.height = h + 'px';
