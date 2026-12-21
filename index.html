@@ -201,6 +201,14 @@
   #stSheet, #caSheet { z-index: 96; }
   #riAct { z-index: 125; }
   #wxAct { z-index: 125; }
+  #wipeAct { z-index: 140; }
+  .db-wipe-link { margin-top: 14px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; border: none; background: none; color: #d0302a; font-weight: 800; font-size: .82rem; padding: 8px; }
+  .db-wipe-link svg.i { width: 16px; height: 16px; }
+  .wipe-list { display: grid; gap: 6px; }
+  .wipe-row { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; background: var(--field); border-radius: 14px; padding: 12px; }
+  .wipe-row input, .wipe-ok input { width: 20px; height: 20px; accent-color: #d0302a; } .wipe-row span { font-size: .8rem; color: var(--muted); font-weight: 700; }
+  .wipe-ok { display: flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 800; }
+  .btn.wipe-go { background: #d0302a; color: #fff; } .btn.wipe-go:disabled { opacity: .4; }
   .tp-h { font-size: .8rem; font-weight: 800; color: var(--muted); margin: 6px 2px -2px; }
   #riStatus { display: block; line-height: 1.5; } #riStatus .ri-merge { color: #c77700; font-weight: 700; font-size: .8rem; }
   .ri-img { width: 100%; max-height: 180px; object-fit: contain; background: var(--field); border-radius: 14px; cursor: zoom-in; }
@@ -964,6 +972,16 @@
     <button class="btn dark block" id="syncConn" onclick="syncConnect()"></button>
     <div class="btns2"><button class="btn light block" id="syncGo" onclick="syncNow(true)"><svg class="i"><use href="#i-reset"/></svg>지금 동기화</button><button class="btn block act-cancel" id="syncOff" style="background:var(--field)!important" onclick="syncDisconnect()">동기화 끄기</button></div>
     <button class="btn block act-cancel" style="background:transparent!important;min-height:40px" onclick="closeOverlay()">닫기</button>
+    <button class="db-wipe-link" onclick="openWipe()"><svg class="i"><use href="#i-trash"/></svg>DB 지우기 (처음부터 다시 만들기)</button>
+  </div>
+</div>
+<div id="wipeAct" class="act">
+  <div class="act-card">
+    <div class="sy-head"><span class="tile" style="background:#ffe9e7;color:#d0302a"><svg class="i"><use href="#i-trash"/></svg></span><div><b>DB 지우기</b><small>지울 것을 고르세요 · 되돌릴 수 없습니다</small></div></div>
+    <div id="wipeList" class="wipe-list"></div>
+    <p class="ti-note">서버 동기화가 켜져 있으면 <b>PC·다른 기기에서도 함께 지워집니다.</b> 지우기 전에 테스트 기록은 <b>[업무진행 엑셀로 내보내기]</b>로 백업해 두세요.</p>
+    <label class="wipe-ok"><input type="checkbox" id="wipeOk" onchange="$('wipeGo').disabled=!this.checked||!wipeSel().length">위 내용을 확인했고 지우겠습니다</label>
+    <div class="btns2"><button class="btn block act-cancel" style="background:var(--field)!important" onclick="closeOverlay()">취소</button><button class="btn block wipe-go" id="wipeGo" onclick="doWipe()" disabled><svg class="i"><use href="#i-trash"/></svg>지우기</button></div>
   </div>
 </div>
 <div id="tiAct" class="act">
@@ -1130,6 +1148,7 @@
       <button class="btn light block" style="min-height:48px" onclick="exportWorkXlsx()"><svg class="i"><use href="#i-share"/></svg><span>업무진행 엑셀로 내보내기</span></button>
     </div>
     <button class="btn dark block" id="tlXlsx" style="margin-top:8px;min-height:48px" onclick="exportTestsXlsx(tlCurrent)"><svg class="i"><use href="#i-grid"/></svg><span>고객 보고용 엑셀 (보이는 기록)</span></button>
+    <button class="db-wipe-link" onclick="openWipe('tests')"><svg class="i"><use href="#i-trash"/></svg>DB 지우기 (처음부터 다시 만들기)</button>
     <input type="file" id="tiIn" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onchange="tiPick(this.files[0]); this.value=''">
     <div class="ss-tools"><span class="tl-hint">눌러서 열기 · 고치기 · 의뢰서에 적용</span><button class="ss-sort" id="tlSort" onclick="tl.asc=!tl.asc;renderTestList()"><svg class="i"><use href="#i-sort"/></svg><span>최신순</span></button></div>
     <div id="tlList"></div>
@@ -4444,6 +4463,11 @@ async function tiPick(file) {
     if (!sheets.length) { toast('테스트 기록 형식을 찾지 못했습니다.\nA열에 PRIMER · HARDNER · THINNER · 도막 두께 같은 제목이 있어야 합니다.', 4000); return; }
     const fm = (file.name || '').replace(/_/g, ' ').match(/[A-Z]\d{2,3}(?:[\s-]*(?:5G|4G|LTE|PRO|PLUS|ULTRA|FE|MAX|MINI)\b)?/i);
     if (noPics) toast('이 엑셀의 사진 부분은 형식이 달라 빼고 읽었습니다.\n글자·숫자는 모두 가져옵니다.', 4000);
+    // 고객: 파일 이름 맨 앞(예: 모베이스_A18 5G_업무진행 → MOBASE)이 우선, 없으면 A1 칸
+    const fc = (file.name || '').replace(/\.[^.]+$/, '').split(/[_\s]+/)[0] || '';
+    const fcN = normCust(fc);
+    const fileCust = fc && !/^[A-Z]\d{2,3}/i.test(fc) && !/업무|진행|테스트/.test(fc) && (CUST_MAP[fcN] === fcN || /^[A-Za-z][A-Za-z0-9&.-]{1,}$/.test(fc)) ? fcN : '';
+    if (fileCust) customer = fileCust;
     tiData = { fixes: [], sheets, customer: normCust(customer), model: ((fm && fm[0].replace(/\s+/g, ' ').trim()) || modelHint || '').toUpperCase(), file: file.name || '' };
     await specLoadAll(); tiRefresh(); showOverlay('tiAct');
   } catch (e) { console.error(e); toast('엑셀을 읽지 못했습니다: ' + e.message, 3500); }
@@ -5012,6 +5036,43 @@ async function stripDrawings(buf) {
     } else if (/^xl\/drawings\//.test(name)) zip.remove(name);
   }
   return zip.generateAsync({ type: 'arraybuffer' });
+}
+/* ================== DB 지우기 ================== */
+const WIPE_KINDS = [
+  { k: 'tests', name: '테스트 기록', count: async () => (await testLoadAll()).length },
+  { k: 'specs', name: '도장사양서 보관함', count: async () => (await specLoadAll()).length },
+  { k: 'reqs', name: '저장한 샘플 의뢰서', count: async () => Object.keys(getStorage()).length },
+  { k: 'stock', name: '잔여 도료 · 대표 컬러', count: async () => Object.keys(stockAll()).length + Object.keys(caAll()).length }
+];
+async function openWipe(only) {
+  const rows = [];
+  for (const w of WIPE_KINDS) rows.push(`<label class="wipe-row"><input type="checkbox" value="${w.k}" ${(!only || only === w.k) ? 'checked' : ''} onchange="$('wipeGo').disabled=!$('wipeOk').checked||!wipeSel().length"><b>${w.name}</b><span>${await w.count()}건</span></label>`);
+  $('wipeList').innerHTML = rows.join('');
+  $('wipeOk').checked = false; $('wipeGo').disabled = true;
+  showOverlay('wipeAct');
+}
+const wipeSel = () => [...document.querySelectorAll('#wipeList input:checked')].map(i => i.value);
+async function doWipe() {
+  const sel = wipeSel(); if (!sel.length) return;
+  const names = WIPE_KINDS.filter(w => sel.includes(w.k)).map(w => w.name).join(', ');
+  if (!confirm(`정말 지울까요?\n\n${names}\n\n되돌릴 수 없습니다.`)) return;
+  $('wipeGo').disabled = true; $('wipeGo').textContent = '지우는 중…';
+  let n = 0;
+  try {
+    if (sel.includes('tests')) for (const t of await testLoadAll()) { await specTx('readwrite', st => st.delete(t.id), 'tests'); n++; }
+    if (sel.includes('specs')) for (const r of await specLoadAll()) { await specTx('readwrite', st => st.delete(r.id)); n++; }
+    if (sel.includes('reqs')) { n += Object.keys(getStorage()).length; setStorage({}); }
+    if (sel.includes('stock')) {
+      Object.keys(stockAll()).forEach(k => { syncTomb('stk:' + k); n++; }); stockSetAll({});
+      Object.keys(caAll()).forEach(k => { syncTomb('cal:' + k); n++; }); caSetAll({});
+    }
+    specCache = []; testCache = [];
+    closeAllOverlays();
+    refreshSavedList(); refreshSpecSection(); refreshTestSection();
+    toast(`${names}을(를) 지웠습니다 (${n}건).\n이제 엑셀·사진으로 다시 만들 수 있습니다.`, 4000);
+    syncSoon(800);
+  } catch (e) { console.error(e); toast('지우는 중 문제가 생겼습니다: ' + e.message, 3500); }
+  finally { $('wipeGo').innerHTML = '<svg class="i"><use href="#i-trash"/></svg>지우기'; }
 }
 /* ================== 글자 바로잡기 (가져오기·내보내기·저장된 기록) ================== */
 const TEXT_FIX = [[/신뢔\s*성/g, '신뢰성'], [/신뢰\s*셩/g, '신뢰성'], [/수출\s*검증/g, '수율검증'], [/날자/g, '날짜']];
