@@ -1323,6 +1323,10 @@ async function syncNow(interactive) {
       names: [...new Set([...(local.names || []), ...(remote.names || [])])].slice(0, 800),
       tombs
     };
+    // 고객 이름 통일: 다른 기기에서 한글로 들어온 것도 영문으로 고쳐서 양쪽에 반영
+    const nowT = Date.now();
+    Object.values(merged.requests).forEach(d => { if (d && d.delivery && normCust(d.delivery) !== d.delivery) { d.delivery = normCust(d.delivery); d.mt = nowT; } });
+    [merged.specs, merged.tests].forEach(m => Object.values(m).forEach(r => { if (r && r.customer && normCust(r.customer) !== r.customer) { r.customer = normCust(r.customer); r.mt = nowT; } }));
     // 사양서 사진: 없는 쪽으로 복사
     let up = 0, down = 0; const gotImg = new Set();
     for (const id of Object.keys(merged.specs)) {
@@ -1422,7 +1426,9 @@ async function migrateCustomers() {
     if (ch) setStorage(st);
     for (const r of await specLoadAll()) if (r.customer && normCust(r.customer) !== r.customer) { r.customer = normCust(r.customer); await specTx('readwrite', x => x.put(r)); }
     for (const t of await testLoadAll()) if (t.customer && normCust(t.customer) !== t.customer) { t.customer = normCust(t.customer); await specTx('readwrite', x => x.put(t), 'tests'); }
-    if (ch) refreshSavedList();
+    refreshSavedList(); refreshSpecSection(); refreshTestSection();
+    if (ovStack.includes('tlSheet')) renderTestList();
+    if (ovStack.includes('specSheet')) renderSpecSearch();
   } catch (e) { console.warn('migrate', e); }
 }
 addEventListener('load', () => setTimeout(migrateCustomers, 800));
@@ -3569,7 +3575,7 @@ async function openSpecSearch() {
 }
 function ssFiltered(except) {
   return specCache.filter(r =>
-    (except === 'customer' || !ss.customer || r.customer === ss.customer) &&
+    (except === 'customer' || !ss.customer || normCust(r.customer) === ss.customer) &&
     (except === 'model' || !ss.model || r.model === ss.model) &&
     (except === 'item' || !ss.item || (r.item || '') === ss.item) &&
     (except === 'color' || !ss.color || r.color === ss.color));
@@ -3606,7 +3612,7 @@ function renderCal() {
   $('ssCal').innerHTML = h + '</div>';
 }
 function renderSpecSearch() {
-  fillSelect('ssCustomer', uniq(ssFiltered('customer').map(r => r.customer)), ss.customer);
+  fillSelect('ssCustomer', uniq(ssFiltered('customer').map(r => normCust(r.customer))), ss.customer);
   fillSelect('ssModel', uniq(ssFiltered('model').map(r => r.model)), ss.model);
   fillSelect('ssItem', uniq(ssFiltered('item').map(r => r.item)), ss.item);
   fillSelect('ssColor', uniq(ssFiltered('color').map(r => r.color)), ss.color);
@@ -4348,7 +4354,7 @@ function testCard(t) {
   const n = teChanges(t);
   return `<div class="tl-item" data-id="${esc(t.id)}" onclick="openTestById(this.dataset.id)">
     <div class="dbox"><div class="d">${esc((t.testDate || '').slice(5).replace('-', '.'))}</div><div class="yy">${esc((t.testDate || '').slice(0, 4))}</div></div>
-    <div style="min-width:0"><b>${esc(t.customer || '-')}</b><span>${esc([t.model, t.color].filter(Boolean).join(' · ') || '-')}</span>
+    <div style="min-width:0"><b>${esc(normCust(t.customer) || '-')}</b><span>${esc([t.model, t.color].filter(Boolean).join(' · ') || '-')}</span>
       <span>${t.specDate ? '사양서 ' + esc(t.specDate.slice(5).replace('-', '.')) + ' · ' : ''}<span class="chgc" style="display:inline">${n ? '변경 ' + n + '건' : '변경 없음'}</span></span>
       ${t.memo ? `<span>${esc(t.memo)}</span>` : ''}</div>
     <svg class="i"><use href="#i-chev"/></svg></div>`;
@@ -4373,7 +4379,7 @@ async function openTestList() {
   showOverlay('tlSheet');
 }
 function tlFiltered(except) {
-  return testCache.filter(r => (except === 'customer' || !tl.customer || r.customer === tl.customer) &&
+  return testCache.filter(r => (except === 'customer' || !tl.customer || normCust(r.customer) === tl.customer) &&
     (except === 'model' || !tl.model || r.model === tl.model) && (except === 'color' || !tl.color || r.color === tl.color));
 }
 function tlChange(which) {
@@ -4383,7 +4389,7 @@ function tlChange(which) {
   renderTestList();
 }
 function renderTestList() {
-  fillSelect('tlCustomer', uniq(tlFiltered('customer').map(r => r.customer)), tl.customer);
+  fillSelect('tlCustomer', uniq(tlFiltered('customer').map(r => normCust(r.customer))), tl.customer);
   fillSelect('tlModel', uniq(tlFiltered('model').map(r => r.model)), tl.model);
   fillSelect('tlColor', uniq(tlFiltered('color').map(r => r.color)), tl.color);
   $('tlSort').querySelector('span').textContent = tl.asc ? '오래된순' : '최신순';
