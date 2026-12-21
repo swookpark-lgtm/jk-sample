@@ -198,6 +198,20 @@
     font-size: .9rem; z-index: 200; display: none; max-width: 90%; text-align: center; white-space: pre-line; }
   #ocrSheet { z-index: 92; }
   #exitAct { z-index: 200; }
+  #tiAct { z-index: 125; }
+  .ti-card { gap: 10px; max-height: 88vh; overflow: auto; }
+  .ti-list { display: grid; gap: 8px; }
+  .ti-row { display: grid; grid-template-columns: 28px 1fr 120px; gap: 8px; align-items: center; background: var(--field); border-radius: 14px; padding: 10px 12px; }
+  .ti-row.off { opacity: .45; } .ti-row input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--ink); }
+  .ti-mid { min-width: 0; display: grid; } .ti-mid b { font-size: 1rem; } .ti-mid span { font-size: .8rem; font-weight: 700; }
+  .ti-mid small { font-size: .72rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ti-row .ti-color { min-height: 40px; font-size: .9rem; padding: 0 10px; background: #fff; }
+  .ti-note { font-size: .78rem; color: var(--muted); line-height: 1.45; margin: 0; }
+  .te-photos { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .te-ph { position: relative; flex: 0 0 auto; }
+  .te-ph img { height: 96px; width: auto; max-width: 160px; object-fit: cover; border-radius: 12px; display: block; background: var(--field); }
+  .te-ph button { position: absolute; right: 4px; top: 4px; width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(17,17,17,.7); color: #fff; font-size: .8rem; }
+  .te-ph-add { flex: 0 0 96px; height: 96px; border-radius: 12px; border: 2px dashed #cfcfd4; background: transparent; display: grid; place-content: center; justify-items: center; gap: 4px; font-size: .76rem; font-weight: 700; color: var(--muted); }
   #syncAct { z-index: 130; }
   .ab-right { display: flex; align-items: center; gap: 8px; }
   #syncBtn { position: relative; height: 36px; padding: 0 14px 0 12px; border-radius: 12px; border: none; background: #fff; color: var(--ink); display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: .82rem; }
@@ -890,6 +904,20 @@
     <button class="btn block act-cancel" style="background:transparent!important;min-height:40px" onclick="closeOverlay()">닫기</button>
   </div>
 </div>
+<div id="tiAct" class="act">
+  <div class="act-card ti-card">
+    <div class="sy-head"><span class="tile"><svg class="i"><use href="#i-flask"/></svg></span><div><b>엑셀 테스트 기록 가져오기</b><small id="tiFile"></small></div></div>
+    <div class="grid2">
+      <div><label class="f">고객 (CUSTOMER)</label><input type="text" id="tiCustomer"></div>
+      <div><label class="f">모델 (MODEL)</label><input type="text" id="tiModel"></div>
+    </div>
+    <div><label class="f">부위 (ITEM) <span class="vn" style="display:inline">없으면 비워 두세요</span></label><input type="text" id="tiItem" placeholder="예: REAR"></div>
+    <label class="f" style="margin:0">시트 (컬러) <span class="vn" style="display:inline">체크한 시트만 · 컬러 이름은 고칠 수 있음</span></label>
+    <div id="tiList" class="ti-list"></div>
+    <p class="ti-note">같은 시트의 <b>바로 앞 테스트와 바뀐 도료명·배합비·도막 두께</b>가 노란색으로 표시됩니다. 목적·결과·신뢰성은 목적과 비고에 들어갑니다.</p>
+    <div class="btns2"><button class="btn block act-cancel" style="background:var(--field)!important" onclick="closeOverlay()">취소</button><button class="btn dark block" id="tiGo" onclick="tiImport()"></button></div>
+  </div>
+</div>
 <div id="exitAct" class="act">
   <div class="act-card exit-card">
     <div class="exit-ic"><svg class="i"><use href="#i-power"/></svg></div>
@@ -932,6 +960,9 @@
       </div>
       <label class="f">비고 <span class="vn" style="display:inline">엑셀 비고란에 그대로 들어갑니다</span></label>
       <textarea id="teMemo" class="te-memo" rows="2" placeholder="예: CHAMBER DRY - 80℃ x 4H / 부착 OK"></textarea>
+      <label class="f">사진 <span class="vn" style="display:inline">눌러서 크게 보기</span></label>
+      <div class="te-photos" id="tePhotos"></div>
+      <input type="file" id="tePhotoIn" accept="image/*" multiple hidden onchange="tePhotoAdd(this.files)">
     </div>
     <div class="te-sum" id="teSum"></div>
     <div id="teLayers"></div>
@@ -955,7 +986,11 @@
       <label><span>모델</span><select id="tlModel" onchange="tlChange('model')"></select></label>
       <label><span>컬러</span><select id="tlColor" onchange="tlChange('color')"></select></label>
     </div>
-    <button class="btn dark block" id="tlXlsx" style="margin-top:10px;min-height:48px" onclick="exportTestsXlsx(tlCurrent)"><svg class="i"><use href="#i-grid"/></svg><span>보이는 기록 엑셀로 출력</span></button>
+    <div class="btns2" style="margin-top:10px">
+      <button class="btn light block" style="min-height:48px" onclick="$('tiIn').click()"><svg class="i"><use href="#i-open"/></svg><span>엑셀 기록 가져오기</span></button>
+      <button class="btn dark block" id="tlXlsx" style="min-height:48px" onclick="exportTestsXlsx(tlCurrent)"><svg class="i"><use href="#i-grid"/></svg><span>보이는 기록 엑셀 출력</span></button>
+    </div>
+    <input type="file" id="tiIn" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onchange="tiPick(this.files[0]); this.value=''">
     <div class="ss-tools"><span class="tl-hint">눌러서 열기 · 고치기 · 의뢰서에 적용</span><button class="ss-sort" id="tlSort" onclick="tl.asc=!tl.asc;renderTestList()"><svg class="i"><use href="#i-sort"/></svg><span>최신순</span></button></div>
     <div id="tlList"></div>
   </div>
@@ -3581,6 +3616,8 @@ async function testLoadAll() {
   try { testCache = (await specTx('readonly', st => st.getAll(), 'tests')) || []; } catch (e) { testCache = []; }
   return testCache;
 }
+/* 비교 기준 이름: 엑셀에서 가져온 기록은 '이전 테스트', 그 밖에는 '사양서' */
+function teBase() { return te && te.source && !te.specId ? '이전 테스트' : '사양서'; }
 function teNew(base) {
   const items = (base.items || []).map(it => ({ layer: it.layer || '', type: it.type || 'PAINT', specName: it.name || '', specRatio: +it.ratio || 0, name: it.name || '', ratio: +it.ratio || 0, removed: false, added: false }));
   const layers = {};
@@ -3606,6 +3643,7 @@ async function openTestEditor(t, title) {
   $('teDate').value = t.testDate || ''; $('teSpecDate').value = t.specDate || '';
   $('teCustomer').value = t.customer || ''; $('teModel').value = t.model || ''; $('teColor').value = t.color || '';
   $('teMemo').value = t.memo || '';
+  teRenderPhotos();
   $('teItem').value = t.item || ''; $('tePurpose').value = t.purpose || '';
   renderTeLayers();
   showOverlay('teSheet');
@@ -3618,7 +3656,7 @@ function renderTeLayers() {
     const rows = te.items.map((it, i) => ({ it, i })).filter(x => x.it.layer === L).map(({ it, i }) => teRowHtml(it, i)).join('');
     return `<div class="te-layer L-${L}">
       <div class="te-lh"><b class="lchip L-${L}">${L}</b><span>${c.booth ? c.booth + ' BOOTH' : ''}</span></div>
-      <div class="te-dft${(c.dft || '') !== (c.specDft || '') ? ' chg' : ''}" id="ted_${L}"><span>도막 두께 (㎛)</span><em>사양서 ${esc(c.specDft || '-')}</em>
+      <div class="te-dft${(c.dft || '') !== (c.specDft || '') ? ' chg' : ''}" id="ted_${L}"><span>도막 두께 (㎛)</span><em>${teBase()} ${esc(c.specDft || '-')}</em>
         <input type="text" inputmode="text" autocomplete="off" autocapitalize="none" data-keepcase="1" value="${esc(c.dft || '')}" placeholder="예 9~10" oninput="teDftInput(this,'${L}')"></div>
       <div class="te-cond"><label>BOOTH<input type="text" inputmode="numeric" value="${esc(c.booth || '')}" placeholder="1" oninput="te.layers['${L}'].booth=this.value.trim()"></label>
         <label>DRY<input type="text" value="${esc(c.dry || '')}" placeholder="60~70℃ 5min" oninput="te.layers['${L}'].dry=this.value"></label></div>
@@ -3633,7 +3671,7 @@ function renderTeLayers() {
 function teWas(it) {
   if (it.added) return '＋ 사양서에 없던 도료 (테스트에서 추가)';
   const parts = [];
-  if (it.name.trim() !== it.specName) parts.push('사양서: ' + esc(it.specName));
+  if (it.name.trim() !== it.specName) parts.push(teBase() + ': ' + esc(it.specName));
   if (+it.ratio !== +it.specRatio) parts.push('배합비 ' + esc(it.specRatio));
   return parts.join(' · ');
 }
@@ -3685,7 +3723,7 @@ function teAdd(L) {
 }
 function teUpdateSum() {
   const n = teChanges();
-  $('teSum').innerHTML = n ? `사양서와 다른 곳 <b>${n}건</b> (주황색)` : '사양서와 같습니다 · 바꾼 곳을 고치면 주황색으로 표시됩니다';
+  $('teSum').innerHTML = n ? `${teBase()}와 다른 곳 <b>${n}건</b> (주황색)` : `${teBase()}와 같습니다 · 바꾼 곳을 고치면 주황색으로 표시됩니다`;
 }
 function teCollect() {
   te.testDate = $('teDate').value || todayStr();
@@ -4068,6 +4106,208 @@ function startTestFromForm() {
 }
 
 /* ---------- 메인 화면 / 기록 찾기 ---------- */
+/* ================== 엑셀 테스트 기록 가져오기 (업무진행 엑셀) ==================
+   형식: 시트 = 컬러, 2열씩(도료명·배합비) = 테스트 1회
+   A열 제목: 목적 · 테스트날자/시간 · 결과 · 신뢰성 · PRIMER/COLOR/MATT/GLOSS/HARDNER/THINNER · 도막 두께
+   열 아래쪽에 붙은 사진도 그 테스트 기록에 함께 넣음 */
+const KCOLOR = { '블랙': 'BLACK', '검정': 'BLACK', '블루': 'BLUE', '파랑': 'BLUE', '그린': 'GREEN', '초록': 'GREEN', '그레이': 'GRAY', '회색': 'GRAY',
+  '실버': 'SILVER', '화이트': 'WHITE', '흰색': 'WHITE', '레드': 'RED', '빨강': 'RED', '민트': 'MINT', '골드': 'GOLD', '핑크': 'PINK', '퍼플': 'PURPLE',
+  '보라': 'PURPLE', '네이비': 'NAVY', '오렌지': 'ORANGE', '옐로우': 'YELLOW', '노랑': 'YELLOW', '브라운': 'BROWN', '라벤더': 'LAVENDER', '티타늄': 'TITANIUM' };
+const xv = v => {
+  if (v == null) return '';
+  if (v instanceof Date) return v;
+  if (typeof v === 'object') {
+    if (v.richText) return v.richText.map(t => t.text).join('');
+    if ('result' in v) return xv(v.result);
+    if (v.text) return String(v.text);
+    return '';
+  }
+  return v;
+};
+const xs = v => { v = xv(v); return v instanceof Date ? v.toISOString().slice(0, 10) : String(v).trim(); };
+function xDate(v, fb) {
+  const now = new Date(), p = n => String(n).padStart(2, '0');
+  const ok = (y, m, d) => y >= 2000 && m >= 1 && m <= 12 && d >= 1 && d <= 31;
+  v = xv(v);
+  if (v instanceof Date) {
+    let y = v.getUTCFullYear(); const m = v.getUTCMonth() + 1, d = v.getUTCDate();
+    if (y > now.getFullYear() + 1) y = now.getFullYear();          // 2626 같은 오타
+    if (ok(y, m, d)) return { date: `${y}-${p(m)}-${p(d)}`, time: '' };
+  }
+  const s = String(v || '');
+  let m = s.match(/(\d{4})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})/);
+  if (m && ok(+m[1], +m[2], +m[3])) {
+    let y = +m[1]; if (y > now.getFullYear() + 1) y = now.getFullYear();
+    const t = (s.slice(m.index + m[0].length).match(/(\d{1,2})\s*[:시h]\s*(\d{2})?/) || []);
+    return { date: `${y}-${p(m[2])}-${p(m[3])}`, time: t[1] ? `${p(t[1])}:${t[2] || '00'}` : '' };
+  }
+  m = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (m && ok(+m[1], +m[2], +m[3])) return { date: `${m[1]}-${m[2]}-${m[3]}`, time: '' };
+  return fb ? xDate(fb) : { date: '', time: '' };
+}
+function xType(label) {
+  const L = label.replace(/\s/g, '').toUpperCase();
+  if (/MATT|MAT\b/.test(L)) return 'MATT';
+  if (/GLOSS/.test(L)) return 'GLOSS';
+  if (/HARD|경화/.test(L)) return 'HARDENER';
+  if (/THIN|신나|시너/.test(L)) return 'THINNER';
+  if (/PRIMER|COLOR|BASE|PAINT|CLEAR|프라이머|컬러|칼라/.test(L)) return 'PAINT';
+  return '';
+}
+let tiData = null;
+async function tiPick(file) {
+  if (!file) return;
+  if (typeof ExcelJS === 'undefined') { toast('엑셀 모듈을 불러오지 못했습니다.'); return; }
+  toast('엑셀을 읽는 중…', 1500);
+  try {
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(await file.arrayBuffer());
+    const sheets = [];
+    let customer = '', modelHint = '';
+    for (const ws of wb.worksheets) {
+      const nR = ws.rowCount, nC = ws.columnCount;
+      const lab = r => xs(ws.getCell(r, 1).value).replace(/\s/g, '');
+      const rows = { purpose: 0, date: 0, result: 0, rel: 0 }, groups = []; let cur = null; const notes = [];
+      if (!customer) customer = xs(ws.getCell(1, 1).value);
+      for (let r = 1; r <= nR; r++) {
+        const l = lab(r);
+        if (!l) { if (cur || groups.length) notes.push(r); continue; }
+        if (/^목적/.test(l)) rows.purpose = r;
+        else if (/테스트|날자|날짜|일시/.test(l)) rows.date = r;
+        else if (/^결과/.test(l)) rows.result = r;
+        else if (/신뢰|신뢔/.test(l)) rows.rel = r;
+        else if (/도막|DFT|D\.F\.T/i.test(l)) { if (cur) { cur.dft = r; groups.push(cur); cur = null; } }
+        else if (xType(l)) { if (!cur) cur = { rows: [], labels: [] }; cur.rows.push(r); cur.labels.push(l.toUpperCase()); }
+      }
+      if (cur) groups.push(cur);
+      if (!groups.length) continue;
+      // 레이어: 클리어(MATT/GLOSS) → CC, COLOR/BASE → COLOR, 나머지 프라이머 순서대로 BC1, BC2
+      let pr = 0;
+      groups.forEach(g => {
+        if (g.labels.some(x => /MATT|GLOSS|CLEAR/.test(x))) g.L = 'CC';
+        else if (/COLOR|BASE|컬러|칼라/.test(g.labels[0])) g.L = 'COLOR';
+        else g.L = pr++ === 0 ? 'BC1' : 'BC2';
+      });
+      // 테스트 열 찾기 (도료명 열, 바로 오른쪽이 배합비)
+      const cols = [];
+      for (let c = 2; c <= nC; c++) {
+        const has = groups.some(g => g.rows.some(r => { const v = xs(ws.getCell(r, c).value); return v && isNaN(+v); }));
+        if (has) { cols.push(c); c++; }
+      }
+      if (!modelHint) groups.forEach(g => g.rows.forEach(r => { const m = xs(ws.getCell(r, cols[0] || 2).value).match(/\(([A-Z]\d{2,3})\)/); if (m && !modelHint) modelHint = m[1]; }));
+      // 사진
+      const pics = {};
+      try {
+        (ws.getImages() || []).forEach(im => {
+          const col = Math.floor(im.range.tl.nativeCol != null ? im.range.tl.nativeCol : im.range.tl.col) + 1;
+          const ci = cols.findIndex((c, i) => col >= c && col < (cols[i + 1] || c + 2));
+          if (ci < 0) return;
+          const med = wb.getImage(im.imageId);
+          if (med && med.buffer) (pics[ci] = pics[ci] || []).push({ buf: med.buffer, ext: med.extension || 'png', row: im.range.tl.nativeRow || 0 });
+        });
+      } catch (e) { console.warn('images', e); }
+      const tests = cols.map((c, i) => {
+        const items = [], layers = {};
+        groups.forEach(g => {
+          g.rows.forEach((r, k) => {
+            const name = xs(ws.getCell(r, c).value).toUpperCase(); if (!name) return;
+            const ratio = parseFloat(xs(ws.getCell(r, c + 1).value)) || 0;
+            items.push({ layer: g.L, type: xType(g.labels[k]) || 'PAINT', name, ratio, row: r });
+          });
+          layers[g.L] = { dft: g.dft ? xs(ws.getCell(g.dft, c).value).replace(/\s*(㎛|um|μm)$/i, '') : '', booth: '' };
+        });
+        const dt = xDate(rows.date ? ws.getCell(rows.date, c).value : '', ws.getCell(1, c).value);
+        const memo = [];
+        if (rows.result && xs(ws.getCell(rows.result, c).value)) memo.push('결과: ' + xs(ws.getCell(rows.result, c).value));
+        if (rows.rel && xs(ws.getCell(rows.rel, c).value)) memo.push('신뢰성: ' + xs(ws.getCell(rows.rel, c).value));
+        notes.forEach(r => { const v = xs(ws.getCell(r, c).value); if (v && isNaN(+v)) memo.push(v); });
+        if (dt.time) memo.push('시간: ' + dt.time);
+        return { col: c, date: dt.date, purpose: rows.purpose ? xs(ws.getCell(rows.purpose, c).value) : '', memo: memo.join('\n'), items, layers,
+          pics: (pics[i] || []).sort((a, b) => a.row - b.row) };
+      }).filter(t => t.items.length);
+      if (!tests.length) continue;
+      const nm = ws.name.trim();
+      sheets.push({ sheet: nm, color: KCOLOR[nm] || nm.toUpperCase(), tests, on: true });
+    }
+    if (!sheets.length) { toast('테스트 기록 형식을 찾지 못했습니다.\nA열에 PRIMER · HARDNER · THINNER · 도막 두께 같은 제목이 있어야 합니다.', 4000); return; }
+    const fm = (file.name || '').match(/[A-Z]\d{2,3}/i);
+    tiData = { sheets, customer: (customer || '').toUpperCase(), model: ((fm && fm[0]) || modelHint || '').toUpperCase(), file: file.name || '' };
+    tiRender(); showOverlay('tiAct');
+  } catch (e) { console.error(e); toast('엑셀을 읽지 못했습니다: ' + e.message, 3500); }
+}
+function tiRender() {
+  const d = tiData; if (!d) return;
+  $('tiCustomer').value = d.customer; $('tiModel').value = d.model;
+  $('tiFile').textContent = d.file;
+  $('tiList').innerHTML = d.sheets.map((s, i) => {
+    const np = s.tests.reduce((a, t) => a + t.pics.length, 0);
+    const days = s.tests.map(t => t.date ? t.date.slice(5).replace('-', '.') : '?').join(' · ');
+    return `<label class="ti-row${s.on ? '' : ' off'}"><input type="checkbox" ${s.on ? 'checked' : ''} onchange="tiData.sheets[${i}].on=this.checked;tiRender()">
+      <div class="ti-mid"><b>${esc(s.sheet)}</b><span>테스트 ${s.tests.length}회${np ? ' · 사진 ' + np + '장' : ''}</span><small>${esc(days)}</small></div>
+      <input type="text" class="ti-color" value="${esc(s.color)}" onclick="event.preventDefault()" oninput="tiData.sheets[${i}].color=this.value.trim().toUpperCase()" aria-label="컬러"></label>`;
+  }).join('');
+  const n = d.sheets.filter(s => s.on).reduce((a, s) => a + s.tests.length, 0);
+  $('tiGo').innerHTML = `<svg class="i"><use href="#i-open"/></svg>테스트 기록 ${n}건 가져오기`;
+  $('tiGo').disabled = !n;
+}
+async function tiPhoto(p) {        // 사진을 1400px JPEG로 줄여 보관
+  try {
+    const bmp = await createImageBitmap(new Blob([p.buf], { type: 'image/' + (p.ext === 'jpg' ? 'jpeg' : p.ext) }));
+    const k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.78);
+  } catch (e) { return null; }
+}
+async function tiImport() {
+  const d = tiData; if (!d) return;
+  const customer = $('tiCustomer').value.trim().toUpperCase(), model = $('tiModel').value.trim().toUpperCase(), item = $('tiItem').value.trim().toUpperCase();
+  if (!customer && !model) { toast('고객이나 모델을 입력해 주세요.'); return; }
+  $('tiGo').disabled = true; $('tiGo').textContent = '가져오는 중…';
+  const hash = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+  let n = 0, np = 0;
+  try {
+    for (const s of d.sheets.filter(x => x.on)) {
+      let prev = null;
+      for (const t of s.tests) {
+        // 같은 시트의 바로 앞 테스트를 기준으로: 바뀐 도료명·배합비·도막 두께가 노란색으로 보임
+        const items = t.items.map(it => {
+          const p = prev && (prev.items.find(x => x.row === it.row && x.layer === it.layer));
+          return { layer: it.layer, type: it.type, name: it.name, ratio: it.ratio, specName: p ? p.name : it.name, specRatio: p ? p.ratio : it.ratio, removed: false, added: false };
+        });
+        const layers = {};
+        Object.entries(t.layers).forEach(([L, c]) => { layers[L] = { dft: c.dft, specDft: c.dft && prev && prev.layers[L] && prev.layers[L].dft ? prev.layers[L].dft : c.dft, booth: '' }; });   // 빈칸은 비교 안 함
+        const photos = [];
+        for (const p of t.pics) { const u = await tiPhoto(p); if (u) { photos.push(u); np++; } }
+        const rec = { id: 'tx' + hash([customer, model, item, s.sheet, t.col].join('|')), specId: null, specDate: '', testDate: t.date || todayStr(),
+          customer, model, color: s.color, item, purpose: t.purpose, memo: t.memo, items, layers, photos,
+          source: d.file + ' / ' + s.sheet, createdAt: Date.now() + n, updatedAt: Date.now() };
+        await specTx('readwrite', st => st.put(rec), 'tests');
+        prev = t; n++;
+      }
+    }
+    closeOverlayId('tiAct');
+    toast(`테스트 기록 ${n}건을 가져왔습니다${np ? ' (사진 ' + np + '장)' : ''}.\n같은 엑셀을 다시 가져오면 덮어씁니다.`, 3500);
+    refreshTestSection();
+    if (ovStack.includes('tlSheet')) renderTestList(); else openTestList();
+  } catch (e) { console.error(e); toast('가져오지 못했습니다: ' + e.message, 3500); }
+  finally { tiRender(); }
+}
+/* ---- 테스트 기록의 사진 ---- */
+function teRenderPhotos() {
+  const w = $('tePhotos'); if (!w) return;
+  const ph = te.photos || [];
+  w.innerHTML = ph.map((u, i) => `<div class="te-ph"><img src="${u}" alt="" onclick="tePhotoView(${i})"><button onclick="tePhotoDel(${i})" aria-label="사진 삭제">✕</button></div>`).join('')
+    + `<button class="te-ph-add" onclick="$('tePhotoIn').click()"><svg class="i"><use href="#i-img"/></svg><span>사진 추가</span></button>`;
+}
+function tePhotoView(i) { $('viewer').style.zIndex = 115; viewerToTop(); openViewer(te.photos[i], 'spec'); }
+function tePhotoDel(i) { if (!confirm('이 사진을 지울까요?')) return; te.photos.splice(i, 1); teRenderPhotos(); }
+async function tePhotoAdd(files) {
+  te.photos = te.photos || [];
+  for (const f of files || []) { const u = await tiPhoto({ buf: await f.arrayBuffer(), ext: (f.type.split('/')[1] || 'jpeg') }); if (u) te.photos.push(u); }
+  $('tePhotoIn').value = ''; teRenderPhotos();
+}
+
 function testCard(t) {
   const n = teChanges(t);
   return `<div class="tl-item" data-id="${esc(t.id)}" onclick="openTestById(this.dataset.id)">
