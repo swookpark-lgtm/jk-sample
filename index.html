@@ -1393,6 +1393,40 @@ function openSync() {
 addEventListener('load', () => { if (syncOn()) { syncSetState('ok', ''); setTimeout(() => syncNow(false), 1500); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && syncOn()) syncSoon(800); });
 
+/* ================== 고객 이름 통일 (한글로 써도 영문 이름으로) ================== */
+const CUSTOMER_ALIAS = {
+  ELENTEC: ['이랜텍', '이렌텍', '이랜택', '이렌택', '일렌텍', 'ELENTECH'],
+  MOBASE: ['모베이스', '모배이스', '모베이쓰', 'MOBAS']
+};
+const CUST_MAP = (() => { const m = {}; Object.entries(CUSTOMER_ALIAS).forEach(([en, ks]) => { m[en] = en; ks.forEach(k => m[k.replace(/\s/g, '').toUpperCase()] = en); }); return m; })();
+function normCust(v) {
+  const t = String(v || '').trim(); if (!t) return '';
+  const k = t.replace(/\s/g, '').toUpperCase();
+  return CUST_MAP[k] || t.toUpperCase();
+}
+/* 검색어 안의 한글 고객명도 영문으로 (예: '이랜텍 A18' → 'ELENTEC A18') */
+function normQuery(q) {
+  let s = String(q || '');
+  Object.keys(CUST_MAP).sort((a, b) => b.length - a.length).forEach(k => { if (CUST_MAP[k] !== k && s.toUpperCase().includes(k)) s = s.replace(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), CUST_MAP[k]); });
+  return s;
+}
+const CUST_FIELDS = ['srCustomer', 'teCustomer', 'tiCustomer', 'delivery'];
+document.addEventListener('change', e => {
+  if (CUST_FIELDS.includes(e.target.id)) { const n = normCust(e.target.value); if (n !== e.target.value) { e.target.value = n; e.target.dispatchEvent(new Event('input', { bubbles: true })); } }
+}, true);
+/* 이미 저장된 기록도 한 번 정리 (바뀐 것만 저장 → 동기화로 다른 기기에도 반영) */
+async function migrateCustomers() {
+  try {
+    const st = getStorage(); let ch = false;
+    Object.values(st).forEach(d => { if (d && d.delivery && normCust(d.delivery) !== d.delivery) { d.delivery = normCust(d.delivery); ch = true; } });
+    if (ch) setStorage(st);
+    for (const r of await specLoadAll()) if (r.customer && normCust(r.customer) !== r.customer) { r.customer = normCust(r.customer); await specTx('readwrite', x => x.put(r)); }
+    for (const t of await testLoadAll()) if (t.customer && normCust(t.customer) !== t.customer) { t.customer = normCust(t.customer); await specTx('readwrite', x => x.put(t), 'tests'); }
+    if (ch) refreshSavedList();
+  } catch (e) { console.warn('migrate', e); }
+}
+addEventListener('load', () => setTimeout(migrateCustomers, 800));
+
 /* ================== 입력: 영문 소문자는 대문자로 ================== */
 (function upperInputs() {
   const ok = el => el && ((el.tagName === 'INPUT' && /^(text|search|)$/.test(el.type || '')) || el.tagName === 'TEXTAREA') && !el.dataset.keepcase;
@@ -1999,6 +2033,7 @@ function setStorage(data) {
 function collectForm() {
   const d = {};
   FIELDS.forEach(f => d[f] = $(f).value);
+  d.delivery = normCust(d.delivery);
   d.products = readProducts();
   d.pkgOverride = { ...pkgOverride };
   d.pvExcluded = [...pvExcluded];
@@ -2108,7 +2143,7 @@ function cardPage(r, q) {
 }
 function renderLibrary() {
   if (!$('libList')) return;
-  const q = $('libQ').value.trim();
+  const q = normQuery($('libQ').value.trim());
   $('libClr').hidden = !q;
   const all = allRecords();
   const list = all.filter(r => inPeriod(r) && matchRec(r, q));
@@ -2840,7 +2875,7 @@ function applyOcr() {
   if (h.model) $('modelName').value = h.model;
   if (h.color) $('colorCode').value = h.color;
   if (h.item) $('item').value = h.item;
-  if (h.customer) $('delivery').value = h.customer;
+  if (h.customer) $('delivery').value = normCust(h.customer);
   if (h.purpose) $('progress').value = h.purpose;
   if (h.date) { $('reqDate').value = h.date; if (!$('compDate').value) $('compDate').value = h.date; }
   titleTouched = false; autoTitle();
@@ -3094,6 +3129,7 @@ function parseSpec(lines, known = []) {
     if (c.dft && !o.dft) o.dft = c.dft;
     if (c.booth && !o.booth) o.booth = c.booth;
   });
+  if (header.customer) header.customer = normCust(header.customer);
   return { header, items, layers };
 }
 /* 도막 두께 글자 정리: '9~ 10pm' → '9~10', '3~500'(㎛ 오인식) → '3~5', '34~36um' → '34~36' */
@@ -3296,7 +3332,7 @@ async function openSpecEdit(id) {
 }
 function srFill(h) {
   const set = (id, v) => { if (v && !$(id).value) $(id).value = String(v).trim().toUpperCase(); };
-  set('srCustomer', h.customer); set('srModel', h.model); set('srColor', h.color); set('srItem', h.item);
+  set('srCustomer', normCust(h.customer)); set('srModel', h.model); set('srColor', h.color); set('srItem', h.item);
   if (h.date && !$('srDate').value) $('srDate').value = h.date;
 }
 async function onSpecRegFile(input) {
@@ -3330,7 +3366,7 @@ async function srRunOcr(file, overwrite) {
       srParsed = best;
       if (overwrite) {
         const h = best.header, put = (id, v) => { if (v) $(id).value = String(v).trim().toUpperCase(); };
-        put('srCustomer', h.customer); put('srModel', h.model); put('srColor', h.color); put('srItem', h.item);
+        put('srCustomer', normCust(h.customer)); put('srModel', h.model); put('srColor', h.color); put('srItem', h.item);
         if (h.date) $('srDate').value = h.date;
       } else srFill(best.header);
       const miss = [['고객', 'customer'], ['모델', 'model'], ['부위', 'item'], ['컬러', 'color']].filter(([, k]) => !best.header[k]).map(([n]) => n);
@@ -3466,7 +3502,7 @@ let srSaving = false;
 async function saveSpecReg() {
   if (!srFile || srSaving) return;
   const rec = {
-    customer: $('srCustomer').value.trim().toUpperCase(),
+    customer: normCust($('srCustomer').value),
     model: $('srModel').value.trim().toUpperCase(),
     color: $('srColor').value.trim().toUpperCase(),
     item: $('srItem').value.trim().toUpperCase(),
@@ -3728,7 +3764,7 @@ function teUpdateSum() {
 function teCollect() {
   te.testDate = $('teDate').value || todayStr();
   te.specDate = $('teSpecDate').value;
-  te.customer = $('teCustomer').value.trim().toUpperCase();
+  te.customer = normCust($('teCustomer').value);
   te.model = $('teModel').value.trim().toUpperCase();
   te.color = $('teColor').value.trim().toUpperCase();
   te.memo = $('teMemo').value.trim();
@@ -4231,7 +4267,7 @@ async function tiPick(file) {
     }
     if (!sheets.length) { toast('테스트 기록 형식을 찾지 못했습니다.\nA열에 PRIMER · HARDNER · THINNER · 도막 두께 같은 제목이 있어야 합니다.', 4000); return; }
     const fm = (file.name || '').match(/[A-Z]\d{2,3}/i);
-    tiData = { sheets, customer: (customer || '').toUpperCase(), model: ((fm && fm[0]) || modelHint || '').toUpperCase(), file: file.name || '' };
+    tiData = { sheets, customer: normCust(customer), model: ((fm && fm[0]) || modelHint || '').toUpperCase(), file: file.name || '' };
     tiRender(); showOverlay('tiAct');
   } catch (e) { console.error(e); toast('엑셀을 읽지 못했습니다: ' + e.message, 3500); }
 }
@@ -4261,7 +4297,7 @@ async function tiPhoto(p) {        // 사진을 1400px JPEG로 줄여 보관
 }
 async function tiImport() {
   const d = tiData; if (!d) return;
-  const customer = $('tiCustomer').value.trim().toUpperCase(), model = $('tiModel').value.trim().toUpperCase(), item = $('tiItem').value.trim().toUpperCase();
+  const customer = normCust($('tiCustomer').value), model = $('tiModel').value.trim().toUpperCase(), item = $('tiItem').value.trim().toUpperCase();
   if (!customer && !model) { toast('고객이나 모델을 입력해 주세요.'); return; }
   $('tiGo').disabled = true; $('tiGo').textContent = '가져오는 중…';
   const hash = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
@@ -4351,7 +4387,7 @@ function renderTestList() {
   fillSelect('tlModel', uniq(tlFiltered('model').map(r => r.model)), tl.model);
   fillSelect('tlColor', uniq(tlFiltered('color').map(r => r.color)), tl.color);
   $('tlSort').querySelector('span').textContent = tl.asc ? '오래된순' : '최신순';
-  const q = $('tlQ').value.trim().toUpperCase().replace(/\s+/g, '');
+  const q = normQuery($('tlQ').value.trim()).toUpperCase().replace(/\s+/g, '');
   const list = tlFiltered().filter(t => {
     if (!q) return true;
     const d = t.testDate || '';
