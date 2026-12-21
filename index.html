@@ -1004,6 +1004,7 @@
 <div id="wxAct" class="act">
   <div class="act-card">
     <div class="sy-head"><span class="tile"><svg class="i"><use href="#i-grid"/></svg></span><div><b>업무진행 엑셀로 내보내기</b><small>가져올 때와 같은 형식 · 시트=컬러, 2열=테스트 1회</small></div></div>
+    <div class="ss-filters"><label><span>고객</span><select id="wxC" onchange="wxFillModels('')"></select></label><label><span>모델</span><select id="wxM" onchange="wxInfo()"></select></label></div>
     <div class="st-info" id="wxInfo"></div>
     <div class="btns2"><button class="btn green block" onclick="wxDo('save')"><svg class="i"><use href="#i-save"/></svg>저장</button><button class="btn dark block" onclick="wxDo('share')"><svg class="i"><use href="#i-share"/></svg>바로 공유</button></div>
     <button class="btn block act-cancel" onclick="closeOverlay()">취소</button>
@@ -5019,11 +5020,43 @@ async function fixStoredTexts() {
 
 /* ================== 업무진행 엑셀 형식으로 내보내기 (가져오기와 같은 모양) ==================
    시트 = 컬러, 2열씩(도료명·배합비) = 테스트 1회, A열 제목, 사진은 아래쪽 */
-async function exportWorkXlsx(list) {
-  list = (list || []).filter(t => (t.items || []).length);
-  if (!list.length) { toast('내보낼 테스트 기록이 없습니다.'); return; }
-  if (typeof ExcelJS === 'undefined') { toast('엑셀 모듈을 불러오지 못했습니다.'); return; }
+/* 내보내기 창: 고객·모델을 골라서 내보냄 (파일 이름 앞에 고객_모델) */
+let wxList = [];
+function exportWorkXlsx(list) {
+  wxList = (list || []).filter(t => (t.items || []).length);
+  if (!wxList.length) { toast('내보낼 테스트 기록이 없습니다.'); return; }
+  const cs = [...new Set(wxList.map(t => normCust(t.customer) || '-'))].sort();
+  const want = (typeof tl !== 'undefined' && tl.customer) || cs[0];
+  $('wxC').innerHTML = cs.map(c => `<option ${c === want ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  wxFillModels((typeof tl !== 'undefined' && tl.model) || '');
+  showOverlay('wxAct');
+}
+function wxFillModels(want) {
+  const c = $('wxC').value;
+  const ms = [...new Set(wxList.filter(t => (normCust(t.customer) || '-') === c).map(t => (t.model || '-').toUpperCase()))].sort();
+  const sel = ms.includes(want) ? want : ms[0];
+  $('wxM').innerHTML = ms.map(m => `<option ${m === sel ? 'selected' : ''}>${esc(m)}</option>`).join('') + (ms.length > 1 ? '<option value="">전체 모델 (한 파일에)</option>' : '');
+  wxInfo();
+}
+function wxSel() {
+  const c = $('wxC').value, m = $('wxM').value;
+  return wxList.filter(t => (normCust(t.customer) || '-') === c && (!m || (t.model || '-').toUpperCase() === m));
+}
+const wxName = () => { const c = $('wxC').value, m = $('wxM').value; return `${c}${m ? '_' + m : ''}_업무진행.xlsx`.replace(/[\\/:*?"<>|]/g, '_'); };
+function wxInfo() {
+  const l = wxSel(), m = $('wxM').value;
+  const sheets = [...new Set(l.map(t => { const col = caGet(t.customer, t.model, t.color) || t.color || '-'; return (!m && new Set(l.map(x => x.model)).size > 1 ? (t.model || '') + '_' : '') + (KNAME[col] || col); }))];
+  $('wxInfo').innerHTML = `<b>${esc(wxName())}</b><span>시트 ${sheets.length}개 (${sheets.map(esc).join(', ')}) · 테스트 ${l.length}건 · 사진 ${l.reduce((a, t) => a + (t.photos || []).length, 0)}장</span><span>파일 이름에 날짜가 없어서, 같은 고객·모델로 다시 저장하면 <b>같은 파일을 새 내용으로 덮어씁니다</b>. 오탈자는 바로잡은 글자(예: 신뢔성 → 신뢰성)로 나갑니다.</span>`;
+}
+async function wxDo(action) {
+  const l = wxSel(); if (!l.length) { toast('고른 고객·모델의 기록이 없습니다.'); return; }
   toast('업무진행 엑셀을 만드는 중…', 1500);
+  const x = await buildWorkXlsx(l); if (!x) return;
+  closeOverlayId('wxAct');
+  await deliverFile(x.blob, wxName(), action);
+}
+async function buildWorkXlsx(list) {
+  if (typeof ExcelJS === 'undefined') { toast('엑셀 모듈을 불러오지 못했습니다.'); return null; }
   const wb = new ExcelJS.Workbook();
   const models = [...new Set(list.map(t => normCust(t.customer) + ' ' + (t.model || '')))];
   const groups = {};
@@ -5145,13 +5178,8 @@ async function exportWorkXlsx(list) {
   const buf = await wb.xlsx.writeBuffer();
   const c0 = normCust(list[0].customer), m0 = list[0].model || '';
   const fname = (models.length === 1 ? `${c0}_${m0}_업무진행_${todayStr()}.xlsx` : `테스트기록_업무진행_${todayStr()}.xlsx`).replace(/[\\/:*?"<>|]/g, '_');
-  const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  wxBlob = { blob, fname };
-  $('wxInfo').innerHTML = `<b>${esc(fname)}</b><span>시트 ${Object.keys(groups).length}개 (${Object.keys(groups).map(esc).join(', ')}) · 테스트 ${list.length}건 · 사진 ${list.reduce((a, t) => a + (t.photos || []).length, 0)}장</span><span>오탈자를 바로잡은 글자(예: 신뢔성 → 신뢰성, 수출검증 → 수율검증)로 나갑니다. 이 파일을 고쳐 다시 가져오면 같은 기록을 덮어씁니다.</span>`;
-  showOverlay('wxAct');
+  return { blob: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), fname };
 }
-let wxBlob = null;
-async function wxDo(action) { if (wxBlob) { closeOverlayId('wxAct'); await deliverFile(wxBlob.blob, wxBlob.fname, action); } }
 
 function testCard(t) {
   const n = teChanges(t);
