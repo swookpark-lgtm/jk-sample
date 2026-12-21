@@ -1127,7 +1127,7 @@
     </div>
     <div class="btns2" style="margin-top:10px">
       <button class="btn light block" style="min-height:48px" onclick="$('tiIn').click()"><svg class="i"><use href="#i-open"/></svg><span>업무진행 엑셀 가져오기</span></button>
-      <button class="btn light block" style="min-height:48px" onclick="exportWorkXlsx(tlCurrent)"><svg class="i"><use href="#i-share"/></svg><span>업무진행 엑셀로 내보내기</span></button>
+      <button class="btn light block" style="min-height:48px" onclick="exportWorkXlsx()"><svg class="i"><use href="#i-share"/></svg><span>업무진행 엑셀로 내보내기</span></button>
     </div>
     <button class="btn dark block" id="tlXlsx" style="margin-top:8px;min-height:48px" onclick="exportTestsXlsx(tlCurrent)"><svg class="i"><use href="#i-grid"/></svg><span>고객 보고용 엑셀 (보이는 기록)</span></button>
     <input type="file" id="tiIn" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onchange="tiPick(this.files[0]); this.value=''">
@@ -2502,6 +2502,7 @@ function rememberNames(names) {
 
 /* ================== OCR: 도장사양서 ================== */
 const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const JSZIP_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
 let ocrWorker = null;
 let specUrl = null;
 let ocrPass = { k: 0, n: 1 };
@@ -4364,8 +4365,14 @@ async function tiPick(file) {
   if (typeof ExcelJS === 'undefined') { toast('엑셀 모듈을 불러오지 못했습니다.'); return; }
   toast('엑셀을 읽는 중…', 1500);
   try {
-    const wb = new ExcelJS.Workbook();
-    await wb.xlsx.load(await file.arrayBuffer());
+    let wb = new ExcelJS.Workbook(), noPics = false;
+    const buf0 = await file.arrayBuffer();
+    try { await wb.xlsx.load(buf0); }
+    catch (e) {
+      // 다른 프로그램으로 저장한 엑셀 중 그림 부분 형식이 달라 못 읽는 경우 → 그림을 빼고 다시 읽기
+      console.warn('xlsx load, retry without drawings', e);
+      wb = new ExcelJS.Workbook(); await wb.xlsx.load(await stripDrawings(buf0)); noPics = true;
+    }
     const sheets = [];
     let customer = '', modelHint = '';
     for (const ws of wb.worksheets) {
@@ -4435,8 +4442,9 @@ async function tiPick(file) {
       sheets.push({ sheet: nm, rawColor: KCOLOR[nm] || nm.toUpperCase(), color: KCOLOR[nm] || nm.toUpperCase(), tests, on: true });
     }
     if (!sheets.length) { toast('테스트 기록 형식을 찾지 못했습니다.\nA열에 PRIMER · HARDNER · THINNER · 도막 두께 같은 제목이 있어야 합니다.', 4000); return; }
-    const fm = (file.name || '').match(/[A-Z]\d{2,3}/i);
-    tiData = { fixes: [], sheets, customer: normCust(customer), model: ((fm && fm[0]) || modelHint || '').toUpperCase(), file: file.name || '' };
+    const fm = (file.name || '').replace(/_/g, ' ').match(/[A-Z]\d{2,3}(?:[\s-]*(?:5G|4G|LTE|PRO|PLUS|ULTRA|FE|MAX|MINI)\b)?/i);
+    if (noPics) toast('이 엑셀의 사진 부분은 형식이 달라 빼고 읽었습니다.\n글자·숫자는 모두 가져옵니다.', 4000);
+    tiData = { fixes: [], sheets, customer: normCust(customer), model: ((fm && fm[0].replace(/\s+/g, ' ').trim()) || modelHint || '').toUpperCase(), file: file.name || '' };
     await specLoadAll(); tiRefresh(); showOverlay('tiAct');
   } catch (e) { console.error(e); toast('엑셀을 읽지 못했습니다: ' + e.message, 3500); }
 }
@@ -4539,7 +4547,7 @@ async function tiImport() {
         Object.entries(t.layers).forEach(([L, c]) => { layers[L] = { dft: c.dft, specDft: c.dft && prev && prev.layers[L] && prev.layers[L].dft ? prev.layers[L].dft : c.dft, booth: '' }; });   // 빈칸은 비교 안 함
         const photos = [];
         for (const p of t.pics) { const u = await tiPhoto(p); if (u) { photos.push(u); np++; } }
-        const srcKey = srcKeyOf(customer, model, s.sheet, t.col);
+        const srcKey = srcKeyOf(customer, model, s.sheet + '/' + s.color, t.col, t.date || '');
         const rec = { id: 'tx' + hash(srcKey), srcKey, sheet: s.sheet, col: t.col, specId: null, specDate: '', testDate: t.date || todayStr(),
           customer, model, color: s.color, item, purpose: t.purpose, memo: t.memo, items, layers, photos,
           source: d.file + ' / ' + s.sheet, createdAt: Date.now() + n, updatedAt: Date.now() };
@@ -4990,17 +4998,33 @@ function riSaveRec() {
   toast(`의뢰서를 저장했습니다 (${items.length}종 · ${fmtKg(items.reduce((a, i) => a + i.kg, 0))}KG).\n불러오기에서 열거나 검색할 수 있습니다.`, 3500);
 }
 
+/* 엑셀 안의 그림(도면) 연결을 지워서 다시 읽을 수 있게 함 */
+async function stripDrawings(buf) {
+  await loadScript(JSZIP_URL);
+  const zip = await JSZip.loadAsync(buf);
+  for (const name of Object.keys(zip.files)) {
+    if (/^xl\/worksheets\/_rels\/.*\.rels$/.test(name)) {
+      const x = await zip.file(name).async('string');
+      zip.file(name, x.replace(/<Relationship[^>]*Type="[^"]*\/(drawing|vmlDrawing)"[^>]*\/>/g, ''));
+    } else if (/^xl\/worksheets\/sheet[^/]*\.xml$/.test(name)) {
+      const x = await zip.file(name).async('string');
+      zip.file(name, x.replace(/<(drawing|legacyDrawing)\b[^>]*\/>/g, ''));
+    } else if (/^xl\/drawings\//.test(name)) zip.remove(name);
+  }
+  return zip.generateAsync({ type: 'arraybuffer' });
+}
 /* ================== 글자 바로잡기 (가져오기·내보내기·저장된 기록) ================== */
 const TEXT_FIX = [[/신뢔\s*성/g, '신뢰성'], [/신뢰\s*셩/g, '신뢰성'], [/수출\s*검증/g, '수율검증'], [/날자/g, '날짜']];
 const fixText = s => TEXT_FIX.reduce((a, [re, to]) => a.replace(re, to), String(s || ''));
-const srcKeyOf = (customer, model, sheet, col) => [normCust(customer), String(model || '').toUpperCase(), String(sheet || '').trim(), col].join('|');
+const srcKeyOf = (customer, model, sheet, col, date) => [normCust(customer), String(model || '').toUpperCase(), String(sheet || '').trim(), col, date || ''].join('|');
 /* 엑셀에서 가져온 기록 중복 정리: 같은 고객·모델·시트·열(또는 같은 날짜·같은 도료)이면 가장 최근 것만 남김 */
 async function dedupeImported() {
   const all = (await testLoadAll()).filter(t => t.source);
   const groups = {};
   all.forEach(t => {
-    const sheet = t.sheet || String(t.source).split(' / ').pop();
-    const k = t.srcKey || [normCust(t.customer), (t.model || '').toUpperCase(), sheet, t.testDate, (t.items || []).map(i => pnKey(i.name)).join(',')].join('|');
+    // 내용까지 완전히 같은 것만 중복으로 봄 (고객·모델·컬러·날짜·도료·배합비·도막 두께)
+    const k = [normCust(t.customer), (t.model || '').toUpperCase(), caGet(t.customer, t.model, t.color), t.testDate,
+      (t.items || []).map(i => pnKey(i.name) + ':' + i.ratio).join(','), JSON.stringify(Object.entries(t.layers || {}).map(([L, c]) => L + c.dft).sort())].join('|');
     (groups[k] = groups[k] || []).push(t);
   });
   let n = 0;
@@ -5022,8 +5046,8 @@ async function fixStoredTexts() {
    시트 = 컬러, 2열씩(도료명·배합비) = 테스트 1회, A열 제목, 사진은 아래쪽 */
 /* 내보내기 창: 고객·모델을 골라서 내보냄 (파일 이름 앞에 고객_모델) */
 let wxList = [];
-function exportWorkXlsx(list) {
-  wxList = (list || []).filter(t => (t.items || []).length);
+async function exportWorkXlsx() {
+  wxList = (await testLoadAll()).filter(t => (t.items || []).length);     // 걸러 둔 목록이 아니라 전체 기록에서 고름
   if (!wxList.length) { toast('내보낼 테스트 기록이 없습니다.'); return; }
   const cs = [...new Set(wxList.map(t => normCust(t.customer) || '-'))].sort();
   const want = (typeof tl !== 'undefined' && tl.customer) || cs[0];
