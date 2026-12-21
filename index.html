@@ -200,6 +200,8 @@
   #exitAct { z-index: 200; }
   #stSheet, #caSheet { z-index: 96; }
   #riAct { z-index: 125; }
+  #wxAct { z-index: 125; }
+  .tp-h { font-size: .8rem; font-weight: 800; color: var(--muted); margin: 6px 2px -2px; }
   #riStatus { display: block; line-height: 1.5; } #riStatus .ri-merge { color: #c77700; font-weight: 700; font-size: .8rem; }
   .ri-img { width: 100%; max-height: 180px; object-fit: contain; background: var(--field); border-radius: 14px; cursor: zoom-in; }
   .ca-link { margin-top: 10px; width: 100%; display: flex; align-items: center; gap: 6px; border: none; background: var(--field); border-radius: 14px; padding: 12px 14px; font-weight: 800; font-size: .88rem; color: var(--ink); }
@@ -999,6 +1001,14 @@
     <div class="btns2" style="margin-top:6px"><button class="btn block act-cancel" style="background:var(--field)!important" onclick="mainOcrRun++;closeOverlay()">취소</button><button class="btn dark block" id="riSave" onclick="riSaveRec()" disabled><svg class="i"><use href="#i-save"/></svg>의뢰서로 저장</button></div>
   </div>
 </div>
+<div id="wxAct" class="act">
+  <div class="act-card">
+    <div class="sy-head"><span class="tile"><svg class="i"><use href="#i-grid"/></svg></span><div><b>업무진행 엑셀로 내보내기</b><small>가져올 때와 같은 형식 · 시트=컬러, 2열=테스트 1회</small></div></div>
+    <div class="st-info" id="wxInfo"></div>
+    <div class="btns2"><button class="btn green block" onclick="wxDo('save')"><svg class="i"><use href="#i-save"/></svg>저장</button><button class="btn dark block" onclick="wxDo('share')"><svg class="i"><use href="#i-share"/></svg>바로 공유</button></div>
+    <button class="btn block act-cancel" onclick="closeOverlay()">취소</button>
+  </div>
+</div>
 <div id="exitAct" class="act">
   <div class="act-card exit-card">
     <div class="exit-ic"><svg class="i"><use href="#i-power"/></svg></div>
@@ -1012,7 +1022,9 @@
 </div>
 <div id="tePick" class="act">
   <div class="act-card">
-    <div class="act-sum"><b>어떤 사양서로 테스트했나요?</b><span>고른 사양서의 도료·배합비·도막 두께가 기준이 됩니다</span></div>
+    <div class="act-sum"><b>새 테스트 기록</b><span>엑셀에서 가져오거나, 직접 입력하세요</span></div>
+    <button class="btn dark block" onclick="hideOverlay(false);$('tiIn').click()"><svg class="i"><use href="#i-grid"/></svg>엑셀에서 가져오기 <small style="display:inline;margin-left:4px">업무진행 엑셀</small></button>
+    <div class="tp-h">직접 입력 · 기준 사양서 고르기</div>
     <div class="tp-list" id="tpList"></div>
     <button class="btn light block" id="tpOcr" onclick="hideOverlay(false);startTestFromParsed(ocrParsed, null)"><svg class="i"><use href="#i-scan"/></svg>방금 불러온 사양서(OCR 결과)로</button>
     <button class="btn light block" onclick="hideOverlay(false);startTestFromForm()"><svg class="i"><use href="#i-layers"/></svg>지금 입력된 의뢰서 내용으로</button>
@@ -1113,9 +1125,10 @@
       <label><span>컬러</span><select id="tlColor" onchange="tlChange('color')"></select></label>
     </div>
     <div class="btns2" style="margin-top:10px">
-      <button class="btn light block" style="min-height:48px" onclick="$('tiIn').click()"><svg class="i"><use href="#i-open"/></svg><span>엑셀 기록 가져오기</span></button>
-      <button class="btn dark block" id="tlXlsx" style="min-height:48px" onclick="exportTestsXlsx(tlCurrent)"><svg class="i"><use href="#i-grid"/></svg><span>보이는 기록 엑셀 출력</span></button>
+      <button class="btn light block" style="min-height:48px" onclick="$('tiIn').click()"><svg class="i"><use href="#i-open"/></svg><span>업무진행 엑셀 가져오기</span></button>
+      <button class="btn light block" style="min-height:48px" onclick="exportWorkXlsx(tlCurrent)"><svg class="i"><use href="#i-share"/></svg><span>업무진행 엑셀로 내보내기</span></button>
     </div>
+    <button class="btn dark block" id="tlXlsx" style="margin-top:8px;min-height:48px" onclick="exportTestsXlsx(tlCurrent)"><svg class="i"><use href="#i-grid"/></svg><span>고객 보고용 엑셀 (보이는 기록)</span></button>
     <input type="file" id="tiIn" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onchange="tiPick(this.files[0]); this.value=''">
     <div class="ss-tools"><span class="tl-hint">눌러서 열기 · 고치기 · 의뢰서에 적용</span><button class="ss-sort" id="tlSort" onclick="tl.asc=!tl.asc;renderTestList()"><svg class="i"><use href="#i-sort"/></svg><span>최신순</span></button></div>
     <div id="tlList"></div>
@@ -1557,6 +1570,7 @@ async function migrateCustomers() {
     if (ch) setStorage(st);
     for (const r of await specLoadAll()) if (r.customer && normCust(r.customer) !== r.customer) { r.customer = normCust(r.customer); await specTx('readwrite', x => x.put(r)); }
     for (const t of await testLoadAll()) if (t.customer && normCust(t.customer) !== t.customer) { t.customer = normCust(t.customer); await specTx('readwrite', x => x.put(t), 'tests'); }
+    await fixStoredTexts(); await dedupeImported();
     refreshSavedList(); refreshSpecSection(); refreshTestSection();
     if (ovStack.includes('tlSheet')) renderTestList();
     if (ovStack.includes('specSheet')) renderSpecSearch();
@@ -4365,6 +4379,7 @@ async function tiPick(file) {
         else if (/테스트|날자|날짜|일시/.test(l)) rows.date = r;
         else if (/^결과/.test(l)) rows.result = r;
         else if (/신뢰|신뢔/.test(l)) rows.rel = r;
+        else if (/^비고|^메모|^NOTE/i.test(l)) { notes.push(r); }
         else if (/도막|DFT|D\.F\.T/i.test(l)) { if (cur) { cur.dft = r; groups.push(cur); cur = null; } }
         else if (xType(l)) { if (!cur) cur = { rows: [], labels: [] }; cur.rows.push(r); cur.labels.push(l.toUpperCase()); }
       }
@@ -4411,7 +4426,7 @@ async function tiPick(file) {
         if (rows.rel && xs(ws.getCell(rows.rel, c).value)) memo.push('신뢰성: ' + xs(ws.getCell(rows.rel, c).value));
         notes.forEach(r => { const v = xs(ws.getCell(r, c).value); if (v && isNaN(+v)) memo.push(v); });
         if (dt.time) memo.push('시간: ' + dt.time);
-        return { col: c, date: dt.date, purpose: rows.purpose ? xs(ws.getCell(rows.purpose, c).value) : '', memo: memo.join('\n'), items, layers,
+        return { col: c, date: dt.date, purpose: fixText(rows.purpose ? xs(ws.getCell(rows.purpose, c).value) : ''), memo: fixText(memo.join('\n')), items, layers,
           pics: (pics[i] || []).sort((a, b) => a.row - b.row) };
       }).filter(t => t.items.length);
       if (!tests.length) continue;
@@ -4502,7 +4517,14 @@ async function tiImport() {
   if (!customer && !model) { toast('고객이나 모델을 입력해 주세요.'); return; }
   $('tiGo').disabled = true; $('tiGo').textContent = '가져오는 중…';
   const hash = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
-  let n = 0, np = 0;
+  let n = 0, np = 0, replaced = 0;
+  const old = (await testLoadAll()).filter(t => t.source), used = new Set();
+  // 예전 기록에 열 번호가 없을 때: 같은 시트·같은 날짜 기록을 만든 순서대로 이번 엑셀의 같은 날짜 열과 짝지음
+  const oldBySlot = (o, sheet, date) => {
+    const sameDay = old.filter(x => (x.sheet || String(x.source || '').split(' / ').pop()) === sheet && x.testDate === date).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    const sh = d.sheets.find(x => x.sheet === sheet); const cols = sh ? sh.tests.filter(t => t.date === date).map(t => t.col) : [];
+    return cols[sameDay.indexOf(o)];
+  };
   try {
     for (const s of d.sheets.filter(x => x.on)) {
       let prev = null;
@@ -4516,9 +4538,20 @@ async function tiImport() {
         Object.entries(t.layers).forEach(([L, c]) => { layers[L] = { dft: c.dft, specDft: c.dft && prev && prev.layers[L] && prev.layers[L].dft ? prev.layers[L].dft : c.dft, booth: '' }; });   // 빈칸은 비교 안 함
         const photos = [];
         for (const p of t.pics) { const u = await tiPhoto(p); if (u) { photos.push(u); np++; } }
-        const rec = { id: 'tx' + hash([customer, model, item, s.sheet, t.col].join('|')), specId: null, specDate: '', testDate: t.date || todayStr(),
+        const srcKey = srcKeyOf(customer, model, s.sheet, t.col);
+        const rec = { id: 'tx' + hash(srcKey), srcKey, sheet: s.sheet, col: t.col, specId: null, specDate: '', testDate: t.date || todayStr(),
           customer, model, color: s.color, item, purpose: t.purpose, memo: t.memo, items, layers, photos,
           source: d.file + ' / ' + s.sheet, createdAt: Date.now() + n, updatedAt: Date.now() };
+        // 예전에 가져온 같은 기록(고유번호 방식이 달랐던 것)은 지우고 덮어씀
+        const sig = items.map(i => pnKey(i.name)).join(',');
+        for (const o of old) {
+          if (o.id === rec.id || used.has(o.id)) continue;
+          const oSheet = o.sheet || String(o.source || '').split(' / ').pop();
+          const same = o.srcKey ? o.srcKey === srcKey : (normCust(o.customer) === customer && (o.model || '').toUpperCase() === model && oSheet === s.sheet && o.testDate === rec.testDate
+            && ((o.items || []).map(i => pnKey(i.name)).join(',') === sig || oldBySlot(o, s.sheet, rec.testDate) === t.col));
+          if (same) { used.add(o.id); await specTx('readwrite', st => st.delete(o.id), 'tests'); replaced++; }
+        }
+        used.add(rec.id);
         await specTx('readwrite', st => st.put(rec), 'tests');
         prev = t; n++;
       }
@@ -4526,7 +4559,8 @@ async function tiImport() {
     d.sheets.filter(x => x.on && x.color && x.color !== x.rawColor).forEach(x => caSet(customer, model, x.rawColor, x.color, true));
     await caApply(customer, model);
     closeOverlayId('tiAct');
-    toast(`테스트 기록 ${n}건을 가져왔습니다${np ? ' (사진 ' + np + '장)' : ''}.\n같은 엑셀을 다시 가져오면 덮어씁니다.`, 3500);
+    const dup = await dedupeImported();
+    toast(`테스트 기록 ${n}건을 가져왔습니다${np ? ' (사진 ' + np + '장)' : ''}.` + (replaced + dup ? `\n이전에 가져온 같은 기록 ${replaced + dup}건은 새 내용으로 바꿨습니다.` : '\n같은 엑셀을 다시 가져오면 덮어씁니다.'), 4000);
     refreshTestSection();
     if (ovStack.includes('tlSheet')) renderTestList(); else openTestList();
   } catch (e) { console.error(e); toast('가져오지 못했습니다: ' + e.message, 3500); }
@@ -4954,6 +4988,170 @@ function riSaveRec() {
   refreshSavedList();
   toast(`의뢰서를 저장했습니다 (${items.length}종 · ${fmtKg(items.reduce((a, i) => a + i.kg, 0))}KG).\n불러오기에서 열거나 검색할 수 있습니다.`, 3500);
 }
+
+/* ================== 글자 바로잡기 (가져오기·내보내기·저장된 기록) ================== */
+const TEXT_FIX = [[/신뢔\s*성/g, '신뢰성'], [/신뢰\s*셩/g, '신뢰성'], [/수출\s*검증/g, '수율검증'], [/날자/g, '날짜']];
+const fixText = s => TEXT_FIX.reduce((a, [re, to]) => a.replace(re, to), String(s || ''));
+const srcKeyOf = (customer, model, sheet, col) => [normCust(customer), String(model || '').toUpperCase(), String(sheet || '').trim(), col].join('|');
+/* 엑셀에서 가져온 기록 중복 정리: 같은 고객·모델·시트·열(또는 같은 날짜·같은 도료)이면 가장 최근 것만 남김 */
+async function dedupeImported() {
+  const all = (await testLoadAll()).filter(t => t.source);
+  const groups = {};
+  all.forEach(t => {
+    const sheet = t.sheet || String(t.source).split(' / ').pop();
+    const k = t.srcKey || [normCust(t.customer), (t.model || '').toUpperCase(), sheet, t.testDate, (t.items || []).map(i => pnKey(i.name)).join(',')].join('|');
+    (groups[k] = groups[k] || []).push(t);
+  });
+  let n = 0;
+  for (const g of Object.values(groups)) {
+    if (g.length < 2) continue;
+    g.sort((a, b) => (b.mt || b.updatedAt || 0) - (a.mt || a.updatedAt || 0));
+    for (const t of g.slice(1)) { await specTx('readwrite', st => st.delete(t.id), 'tests'); n++; }
+  }
+  return n;
+}
+async function fixStoredTexts() {
+  for (const t of await testLoadAll()) {
+    const p = fixText(t.purpose), m = fixText(t.memo);
+    if (p !== (t.purpose || '') || m !== (t.memo || '')) { t.purpose = p; t.memo = m; await specTx('readwrite', st => st.put(t), 'tests'); }
+  }
+}
+
+/* ================== 업무진행 엑셀 형식으로 내보내기 (가져오기와 같은 모양) ==================
+   시트 = 컬러, 2열씩(도료명·배합비) = 테스트 1회, A열 제목, 사진은 아래쪽 */
+async function exportWorkXlsx(list) {
+  list = (list || []).filter(t => (t.items || []).length);
+  if (!list.length) { toast('내보낼 테스트 기록이 없습니다.'); return; }
+  if (typeof ExcelJS === 'undefined') { toast('엑셀 모듈을 불러오지 못했습니다.'); return; }
+  toast('업무진행 엑셀을 만드는 중…', 1500);
+  const wb = new ExcelJS.Workbook();
+  const models = [...new Set(list.map(t => normCust(t.customer) + ' ' + (t.model || '')))];
+  const groups = {};
+  list.forEach(t => {
+    const col = caGet(t.customer, t.model, t.color) || t.color || '-';
+    const nm = (models.length > 1 ? (t.model || '') + '_' : '') + (KNAME[col] || col);
+    (groups[nm] = groups[nm] || []).push(t);
+  });
+  const B = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+  const F = (bold, color, size) => ({ name: 'Malgun Gothic', size: size || 10, bold: !!bold, ...(color ? { color: { argb: color } } : {}) });
+  const LBL = { BC1: 'PRIMER 1', BC2: 'PRIMER 2', COLOR: 'COLOR', CC: 'CLEAR' };
+  for (const [sheetName, tests0] of Object.entries(groups)) {
+    const tests = tests0.slice().sort((a, b) => (a.testDate || '').localeCompare(b.testDate || '') || (a.col || 0) - (b.col || 0) || (a.createdAt || 0) - (b.createdAt || 0));
+    const ws = wb.addWorksheet(sheetName.slice(0, 31).replace(/[\\/?*[\]:]/g, '_'));
+    ws.getColumn(1).width = 16;
+    tests.forEach((t, i) => { ws.getColumn(2 + i * 2).width = 36; ws.getColumn(3 + i * 2).width = 7; });
+    const memoParts = t => {
+      const o = { result: '', rel: '', time: '', notes: [] };
+      fixText(t.memo).split('\n').map(x => x.trim()).filter(Boolean).forEach(l => {
+        let m;
+        if ((m = l.match(/^결과\s*[:：]\s*(.*)$/))) o.result = m[1];
+        else if ((m = l.match(/^신뢰성\s*[:：]\s*(.*)$/))) o.rel = m[1];
+        else if ((m = l.match(/^시간\s*[:：]\s*(.*)$/))) o.time = m[1];
+        else o.notes.push(l);
+      });
+      return o;
+    };
+    // 레이어별 줄 구성 (모든 테스트를 합쳐 종류·순서별 자리 만들기)
+    const slots = {};
+    LAYERS.forEach(L => {
+      const keys = [];
+      tests.forEach(t => {
+        const cnt = {};
+        (t.items || []).filter(it => it.layer === L && !it.removed && it.name)
+          .sort((a, b) => typeRank(a.type) - typeRank(b.type)).forEach(it => { cnt[it.type] = (cnt[it.type] || 0) + 1; const k = it.type + '#' + cnt[it.type]; if (!keys.includes(k)) keys.push(k); });
+      });
+      keys.sort((a, b) => typeRank(a.split('#')[0]) - typeRank(b.split('#')[0]) || a.localeCompare(b));
+      if (keys.length) slots[L] = keys;
+    });
+    const slotItem = (t, L, key) => {
+      const [type, k] = key.split('#'); let c = 0;
+      return (t.items || []).filter(it => it.layer === L && !it.removed && it.name).sort((a, b) => typeRank(a.type) - typeRank(b.type)).find(it => it.type === type && ++c === +k);
+    };
+    // 1~5행: 고객 · 목적 · 날짜/시간 · 결과 · 신뢰성
+    const head = [['', t => (t.testDate || '').replace(/-/g, '')], ['목 적', t => fixText(t.purpose)], ['테스트날짜/시간', t => (t.testDate || '').replace(/-/g, '.') + (memoParts(t).time ? ' / ' + memoParts(t).time : '')],
+      ['결 과', t => memoParts(t).result], ['신뢰성', t => memoParts(t).rel]];
+    let r = 1;
+    head.forEach(([lab, fn], hi) => {
+      const row = ws.getRow(r);
+      row.getCell(1).value = hi === 0 ? normCust(tests[0].customer) : lab;
+      row.getCell(1).font = F(true); row.getCell(1).border = B; row.getCell(1).alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+      tests.forEach((t, i) => {
+        const c = 2 + i * 2; ws.mergeCells(r, c, r, c + 1);
+        const cell = ws.getCell(r, c); cell.value = fn(t) || ''; cell.border = B;
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; cell.font = F(hi === 0, hi === 0 ? 'FF1F3864' : null);
+        ws.getCell(r, c + 1).border = B;
+      });
+      row.height = hi >= 3 ? 34 : 20; r++;
+    });
+    // 레이어
+    LAYERS.forEach(L => {
+      const keys = slots[L]; if (!keys) return;
+      keys.forEach(key => {
+        const type = key.split('#')[0];
+        const row = ws.getRow(r);
+        row.getCell(1).value = type === 'PAINT' ? LBL[L] : type; row.getCell(1).font = F(true); row.getCell(1).border = B; row.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+        tests.forEach((t, i) => {
+          const c = 2 + i * 2, it = slotItem(t, L, key), prev = i ? slotItem(tests[i - 1], L, key) : null;
+          const nc = ws.getCell(r, c), rc = ws.getCell(r, c + 1);
+          nc.value = it ? it.name : ''; rc.value = it ? +it.ratio : '';
+          nc.border = rc.border = B; nc.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; rc.alignment = { vertical: 'middle', horizontal: 'center' };
+          nc.font = F(false, it && it.tint ? 'FF' + tintHex(it.tint).slice(1) : null, 9); rc.font = F(true, null, 9);
+          if (it && prev && it.name !== prev.name) nc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } };
+          if (it && prev && +it.ratio !== +prev.ratio) rc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } };
+        });
+        row.height = 22; r++;
+      });
+      const row = ws.getRow(r);
+      row.getCell(1).value = '도막 두께'; row.getCell(1).font = F(true); row.getCell(1).border = B; row.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+      row.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF2F2F2' } };
+      tests.forEach((t, i) => {
+        const c = 2 + i * 2; ws.mergeCells(r, c, r, c + 1);
+        const cell = ws.getCell(r, c), d = ((t.layers || {})[L] || {}).dft || '';
+        cell.value = d; cell.border = B; cell.alignment = { vertical: 'middle', horizontal: 'center' }; cell.font = F(true);
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF2F2F2' } };
+        const pd = i ? ((tests[i - 1].layers || {})[L] || {}).dft || '' : '';
+        if (i && d && pd && d !== pd) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } };
+      });
+      row.height = 20; r++;
+    });
+    // 비고 (결과·신뢰성·시간 외의 메모)
+    {
+      const row = ws.getRow(r);
+      row.getCell(1).value = '비고'; row.getCell(1).font = F(true); row.getCell(1).border = B; row.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+      tests.forEach((t, i) => {
+        const c = 2 + i * 2; ws.mergeCells(r, c, r, c + 1);
+        const cell = ws.getCell(r, c); cell.value = memoParts(t).notes.join('\n'); cell.border = B;
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; cell.font = F(false, 'FFC00000', 9);
+      });
+      row.height = 40; r++;
+    }
+    // 사진 (각 테스트 열 아래로)
+    r += 1;
+    const photoTop = r; let maxRows = 0;
+    tests.forEach((t, i) => {
+      let rr = photoTop;
+      (t.photos || []).forEach(u => {
+        try {
+          const m = String(u).match(/^data:image\/(\w+);base64,(.*)$/); if (!m) return;
+          const id = wb.addImage({ base64: m[2], extension: m[1] === 'jpg' ? 'jpeg' : m[1] });
+          ws.addImage(id, { tl: { col: 1 + i * 2, row: rr - 1 }, ext: { width: 300, height: 220 } });
+          rr += 12;
+        } catch (e) {}
+      });
+      maxRows = Math.max(maxRows, rr - photoTop);
+    });
+    ws.views = [{ state: 'frozen', xSplit: 1, ySplit: 0 }];
+  }
+  const buf = await wb.xlsx.writeBuffer();
+  const c0 = normCust(list[0].customer), m0 = list[0].model || '';
+  const fname = (models.length === 1 ? `${c0}_${m0}_업무진행_${todayStr()}.xlsx` : `테스트기록_업무진행_${todayStr()}.xlsx`).replace(/[\\/:*?"<>|]/g, '_');
+  const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  wxBlob = { blob, fname };
+  $('wxInfo').innerHTML = `<b>${esc(fname)}</b><span>시트 ${Object.keys(groups).length}개 (${Object.keys(groups).map(esc).join(', ')}) · 테스트 ${list.length}건 · 사진 ${list.reduce((a, t) => a + (t.photos || []).length, 0)}장</span><span>오탈자를 바로잡은 글자(예: 신뢔성 → 신뢰성, 수출검증 → 수율검증)로 나갑니다. 이 파일을 고쳐 다시 가져오면 같은 기록을 덮어씁니다.</span>`;
+  showOverlay('wxAct');
+}
+let wxBlob = null;
+async function wxDo(action) { if (wxBlob) { closeOverlayId('wxAct'); await deliverFile(wxBlob.blob, wxBlob.fname, action); } }
 
 function testCard(t) {
   const n = teChanges(t);
