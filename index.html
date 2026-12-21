@@ -200,7 +200,13 @@
   #exitAct { z-index: 200; }
   #syncAct { z-index: 130; }
   .ab-right { display: flex; align-items: center; gap: 8px; }
-  #syncBtn { position: relative; width: 40px; height: 36px; border-radius: 12px; border: none; background: #fff; color: var(--ink); display: grid; place-items: center; }
+  #syncBtn { position: relative; height: 36px; padding: 0 14px 0 12px; border-radius: 12px; border: none; background: #fff; color: var(--ink); display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: .82rem; }
+  #syncBtn .sy-lbl { white-space: nowrap; }
+  #syncBtn i { right: 4px !important; top: 4px !important; }
+  .stat.recent { cursor: pointer; }
+  .stat.recent #stRcWho { font-size: 1.9rem; line-height: 1.15; margin: 8px 0 4px; max-width: 100%; overflow-wrap: anywhere; }
+  .stat.recent #stRcModel { font-style: normal; font-weight: 700; color: var(--ink); font-size: .9rem; overflow-wrap: anywhere; }
+  .stat.recent #stRcDate { font-style: normal; font-size: .72rem; color: var(--muted); margin-top: 4px; }
   #syncBtn svg.i { width: 20px; height: 20px; }
   #syncBtn i { position: absolute; right: 5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #c4c4c9; }
   #syncBtn[data-state="ok"] i { background: #34c759; } #syncBtn[data-state="busy"] i { background: var(--accent); animation: syb 1s infinite; }
@@ -443,6 +449,7 @@
     .stats .stat { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 20px; }
     .stats .stat.big { grid-row: auto; grid-column: auto; flex-direction: row; padding: 14px 24px; }
     .stats .stat b, .stats .stat.big b { font-size: 2.4rem; margin: 0; }
+    .stats .stat.recent #stRcWho { font-size: 1.7rem; margin: 0; } .stats .stat.recent { gap: 14px; justify-content: flex-start; }
     .stats .stat.big b small { display: inline; margin-left: 4px; }
     main { max-width: 1560px; padding: 14px 24px; display: grid; gap: 16px; align-items: start;
       grid-template-columns: minmax(340px, 1fr) minmax(360px, 1.05fr) minmax(420px, 1.35fr);
@@ -675,11 +682,12 @@
     <h1>샘플 의뢰서</h1>
     <p>Phiếu yêu cầu mẫu sơn</p>
   </div>
-  <div class="ab-right"><button id="syncBtn" data-state="off" onclick="openSync()" aria-label="구글 드라이브 동기화"><svg class="i"><use href="#i-cloud"/></svg><i></i></button><div class="date" id="todayChip"></div></div>
+  <div class="ab-right"><button id="syncBtn" data-state="off" onclick="openSync()" aria-label="서버 동기화"><span class="sy-lbl">서버 동기화</span><svg class="i"><use href="#i-cloud"/></svg><i></i></button><div class="date" id="todayChip"></div></div>
 </header>
 
 <div class="stats">
-  <div class="stat big ticks"><span>주문 총량</span><b id="stKg">0<small>KG</small></b><em id="stKgSub">자동 계산</em></div>
+  <div class="stat big ticks recent" id="stRecent" onclick="openRecentReq()"><span>최근 샘플주문</span><b id="stRcWho">—</b><em id="stRcModel">저장한 의뢰서가 없습니다</em><i id="stRcDate"></i>
+    <b id="stKg" style="display:none"></b><em id="stKgSub" style="display:none"></em></div>
   <div class="stat"><span>제품</span><b id="stItems">0<small>종</small></b><em id="stItemsSub">레이어 0개</em></div>
   <div class="stat"><span>통 수량</span><b id="stCans">0<small>통</small></b><em>15·3KG 단위</em></div>
 </div>
@@ -2129,7 +2137,19 @@ function libDo(action) {
   }
 }
 /* 메인 화면: 최근 저장 카드 */
+/* 위쪽 카드: 가장 최근에 저장한 샘플 의뢰서 (고객 / 모델) */
+let recentKey = null;
+function renderRecentReq() {
+  if (!$('stRcWho')) return;
+  const r = storageAvailable ? allRecords().sort((a, b) => (b.d.mt || 0) - (a.d.mt || 0) || (b.date + b.key).localeCompare(a.date + a.key))[0] : null;
+  recentKey = r ? r.key : null;
+  $('stRcWho').textContent = r ? (r.who || '—') : '—';
+  $('stRcModel').textContent = r ? (r.model || r.title || '') : '저장한 의뢰서가 없습니다';
+  $('stRcDate').textContent = r && r.date ? r.date.replace(/-/g, '.') : '';
+}
+function openRecentReq() { if (recentKey) { libMode = 'open'; libTap(recentKey); } }
 function refreshSavedList() {
+  renderRecentReq();
   const row = $('recentRow'); if (!row) return;
   if (!storageAvailable) { row.innerHTML = '<div class="empty">이 기기에서는 저장 기능을 쓸 수 없습니다.</div>'; return; }
   const recs = allRecords().slice(0, 8);
