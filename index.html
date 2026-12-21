@@ -2358,15 +2358,24 @@ let ocrPass = { k: 0, n: 1 };
 /* ---------- 사양서 크게 보기: 핀치줌 / 이동 / 두 번 탭 ---------- */
 const VZ = { s: 1, x: 0, y: 0, fit: 1, ptrs: new Map(), start: null, lastTap: 0 };
 function vApply() { $('viewerImg').style.transform = `translate(${VZ.x}px,${VZ.y}px) scale(${VZ.s})`; }
+/* 보이는 영역: 위쪽 제목줄 아래 ~ 아래쪽 버튼 위 (가려지지 않게) */
+function vArea() {
+  const v = $('viewer'), bar = v.querySelector('.vbar'), act = $('vAct');
+  let top = 0, bot = innerHeight;
+  if (bar && bar.offsetParent) top = Math.max(0, bar.getBoundingClientRect().bottom) + 6;
+  if (act && act.offsetParent && getComputedStyle(act).display !== 'none') bot = Math.min(bot, act.getBoundingClientRect().top - 6);
+  if (bot - top < 120) { top = 0; bot = innerHeight; }
+  return { top, bot, H: bot - top };
+}
 function vClamp() {
-  const img = $('viewerImg'), W = innerWidth, H = innerHeight;
+  const img = $('viewerImg'), W = innerWidth, A = vArea();
   const w = img.naturalWidth * VZ.s, h = img.naturalHeight * VZ.s;
   VZ.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, VZ.x));
-  VZ.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, VZ.y));
+  VZ.y = h <= A.H ? A.top + (A.H - h) / 2 : Math.min(A.top, Math.max(A.bot - h, VZ.y));
 }
 function fitViewer() {
-  const img = $('viewerImg');
-  VZ.fit = Math.min(innerWidth / img.naturalWidth, innerHeight / img.naturalHeight);
+  const img = $('viewerImg'); if (!img.naturalWidth) return;
+  VZ.fit = Math.min(innerWidth / img.naturalWidth, vArea().H / img.naturalHeight);
   VZ.s = VZ.fit; vClamp(); vApply();
 }
 function zoomAt(ns, cx, cy) {
@@ -2438,6 +2447,7 @@ function openViewer(url, mode) {
   else showOverlay('viewer');
   if (img.src !== url) { img.onload = fitViewer; img.src = url; }
   else fitViewer();
+  setTimeout(() => { if (img.complete && VZ.s <= VZ.fit * 1.01) fitViewer(); }, 120);   // 제목줄 높이가 바뀐 뒤 다시 맞춤
 }
 /* 앱의 뒤로가기 버튼에서 호출: 열린 창이 있으면 맨 위 하나만 닫고 true */
 function srUnzoom() {
