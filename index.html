@@ -125,7 +125,7 @@
   .pcard { position: relative; border-radius: 16px; border: 1px solid var(--line); border-left: 4px solid #cfcfd4; padding: 12px; margin-bottom: 10px; background: #fff; }
   .pcard.L-BC1 { border-left-color: var(--BC1-b); } .pcard.L-BC2 { border-left-color: var(--BC2-b); }
   .pcard.L-COLOR { border-left-color: var(--COLOR-b); } .pcard.L-CC { border-left-color: var(--CC-b); }
-  .pcard .top { display: grid; grid-template-columns: 1fr 1.15fr 46px; gap: 8px; }
+  .pcard .top { display: grid; grid-template-columns: .85fr 1.3fr 46px 46px; gap: 8px; }
   .pcard select { font-weight: 800; padding: 10px 2px 10px 10px; font-size: .92rem; min-height: 46px; }
   .pcard .layer { background: var(--ink); color: #fff; }
   .pcard .layer:focus { background: var(--ink); }
@@ -164,7 +164,7 @@
   .ocr-item.L-COLOR { border-left-color: var(--COLOR-b); } .ocr-item.L-CC { border-left-color: var(--CC-b); }
   .ocr-item .oi-top select:first-child { background: var(--ink); color: #fff; }
   .ocr-item .fix { color: var(--accent); font-size: .75rem; display: block; margin-top: 4px; }
-  .oi-top { display: grid; grid-template-columns: 1fr 1.15fr 44px; gap: 6px; }
+  .oi-top { display: grid; grid-template-columns: .85fr 1.3fr 44px 44px; gap: 6px; }
   .oi-mid { display: grid; grid-template-columns: 88px 1fr; gap: 6px; margin-top: 6px; align-items: start; }
   .oi-mid input { min-height: 46px; padding: 6px 8px; font-family: var(--num); font-size: 1.15rem; font-weight: 600; }
   .oi-top select, .oi-top input { min-height: 46px; padding: 6px 6px; font-size: .9rem; font-weight: 800; }
@@ -599,7 +599,23 @@
   .te-cond input { min-height: 38px; padding: 4px 8px; font-size: .88rem; background: transparent; border-color: transparent; min-width: 0; }
   .te-cond input:focus { background: #fff; }
   .te-row { border: 1px solid var(--line); border-radius: 14px; padding: 8px; margin-bottom: 8px; }
-  .te-r1 { display: grid; grid-template-columns: 1fr 84px 40px; gap: 6px; }
+  .te-r1 { display: grid; grid-template-columns: 1fr 84px 40px 40px; gap: 6px; }
+  .pk-btn { border: none; border-radius: 12px; background: #FFE9D6; color: #E8590C; display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0; }
+  .pk-btn .i { width: 20px; height: 20px; }
+  #pkAct { z-index: 150; }
+  #pkAct .act-card { max-height: calc(100% - 20px); overflow: auto; }
+  .pk-types { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .pk-types button { flex: none; border: none; border-radius: 999px; padding: 8px 12px; background: var(--field); font-weight: 800; font-size: .8rem; color: var(--ink); }
+  .pk-types button.on { background: var(--ink); color: #fff; }
+  #pkQ { min-height: 46px; padding: 8px 12px; border-radius: 14px; border: none; background: var(--field); font-size: 1rem; font-weight: 600; width: 100%; }
+  .pk-list { max-height: 34vh; overflow: auto; display: grid; gap: 4px; }
+  .pk-list button { text-align: left; border: none; border-radius: 12px; padding: 10px 12px; background: var(--field); font-size: .92rem; font-weight: 700; color: var(--ink); display: flex; justify-content: space-between; gap: 8px; }
+  .pk-list button.on { background: var(--ink); color: #fff; }
+  .pk-list button small { font-weight: 600; opacity: .6; flex: none; }
+  .pk-list .pk-none { color: var(--muted); font-size: .85rem; padding: 10px 4px; }
+  #pkName { display: block; width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 14px; border: 2px solid #E8590C; background: #fff; font-size: 1rem; font-weight: 700; resize: none; overflow: hidden; field-sizing: content; }
+  .pk-sfx { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .pk-sfx button { border: none; border-radius: 999px; padding: 8px 12px; background: #FFE9D6; color: #E8590C; font-weight: 800; font-size: .85rem; }
   .te-r1 select { min-height: 42px; font-size: .86rem; font-weight: 800; padding: 4px 6px; }
   .te-r1 input { min-height: 42px; text-align: center; font-family: var(--num); font-size: 1.25rem; font-weight: 600; padding: 2px 4px; }
   .te-r1 button { border: none; border-radius: 12px; background: var(--field); font-weight: 800; }
@@ -1036,6 +1052,23 @@
     <div class="btns2" style="margin-top:8px">
       <button class="btn block act-cancel" style="background:var(--field)!important" onclick="closeOverlay()">취소</button>
       <button class="btn dark block" onclick="exitApp()">종료</button>
+    </div>
+  </div>
+</div>
+<div id="pkAct" class="act">
+  <div class="act-card">
+    <div class="act-sum"><b>도료 목록에서 고르기</b><span>고른 뒤 이름 뒤에 #RE.1 처럼 붙여 고칠 수 있어요</span></div>
+    <div class="pk-types" id="pkTypes"></div>
+    <input id="pkQ" type="search" placeholder="검색 (예: SH-400)" autocapitalize="characters" autocomplete="off" oninput="pkRender()">
+    <div class="pk-list" id="pkList"></div>
+    <div id="pkEdit" style="display:none">
+      <label class="f">넣을 이름 (뒤에 붙여서 고치세요)</label>
+      <textarea id="pkName" rows="1" autocapitalize="characters" oninput="this.value=this.value.toUpperCase().replace(/\n/g,' ');growName(this)"></textarea>
+      <div class="pk-sfx" id="pkSfx"></div>
+    </div>
+    <div class="btns2">
+      <button class="btn block act-cancel" style="background:var(--field)!important" onclick="closeOverlay()">취소</button>
+      <button class="btn dark block" id="pkOk" onclick="pkApply()">넣기</button>
     </div>
   </div>
 </div>
@@ -1665,6 +1698,7 @@ function addRow(data = {layer:'', type:'PAINT', name:'', ratio:100}, beforeNode 
       <select class="type">
         ${TYPES.map(t => `<option value="${t}" ${t===data.type?'selected':''}>${t}</option>`).join('')}
       </select>
+      <button type="button" class="pk-btn" onclick="pkOpen(this)" aria-label="목록에서 고르기"><svg class="i"><use href="#i-list"/></svg></button>
       <button class="del" onclick="removeRow(this)" aria-label="삭제">✕</button>
     </div>
     <textarea class="name" rows="1" placeholder="제품명 / Tên sản phẩm" oninput="growName(this)"${data.tint ? ` style="color:${tintHex(data.tint)}"` : ''}>${esc(data.name)}</textarea>${data.tint ? `<span class="p-tint" style="background:${tintHex(data.tint)}">${esc(data.tint)}</span>` : ''}
@@ -2995,6 +3029,7 @@ function renderOcrItems() {
         <div class="oi-top">
           <select onchange="ocrEdit(${i},'layer',this.value)">${LAYERS.map(l => `<option ${l===it.layer?'selected':''}>${l}</option>`).join('')}</select>
           <select onchange="ocrEdit(${i},'type',this.value)">${TYPES.map(t => `<option ${t===it.type?'selected':''}>${t}</option>`).join('')}</select>
+          <button type="button" class="pk-btn" style="min-height:46px" onclick="pkOpen(this)" aria-label="목록에서 고르기"><svg class="i"><use href="#i-list"/></svg></button>
           <button class="oi-del" onclick="ocrDel(${i})" aria-label="삭제">✕</button>
         </div>
         <div class="oi-mid">
@@ -3922,6 +3957,7 @@ function teRowHtml(it, i) {
     <div class="te-r1">
       <select onchange="teSet(${i}, 'type', this.value)">${TYPES.map(t => `<option ${t === it.type ? 'selected' : ''}>${t}</option>`).join('')}</select>
       <input type="number" inputmode="decimal" value="${esc(it.ratio)}" oninput="teSet(${i}, 'ratio', this.value)" aria-label="배합비">
+      <button type="button" class="pk-btn" onclick="pkOpen(this)" aria-label="목록에서 고르기"><svg class="i"><use href="#i-list"/></svg></button>
       <button onclick="teRemove(${i})" aria-label="빼기">✕</button>
     </div>
     <textarea class="te-name" rows="1" oninput="growName(this);teSet(${i}, 'name', this.value)">${esc(it.name)}</textarea>
@@ -4684,6 +4720,112 @@ function specNamesFor(c, m) {
   const out = new Set();
   specCache.filter(r => stockId(r.customer, r.model) === stockId(c, m) && r.parse).forEach(r => (r.parse.items || []).forEach(i => i.name && out.add(String(i.name).toUpperCase())));
   return [...out];
+}
+/* ---------- 도료 목록에서 고르기 (사양에 없던 도료 추가용) ----------
+   지금까지 쓴 모든 도료명(의뢰서·사양서·테스트·잔여도료)을 종류별로 보여주고,
+   고른 뒤 뒤에 #RE.1 같은 개선 표시를 붙여 넣을 수 있음 */
+const pk = { btn: null, all: [], type: '', pick: '' };
+function guessType(n) {
+  const u = String(n || '').toUpperCase();
+  if (/THINNER|THIN|SOLVENT|신나|시너/.test(u)) return 'THINNER';
+  if (/HARDENER|HARD|HDN|경화/.test(u)) return 'HARDENER';
+  if (/MATT/.test(u)) return 'MATT';
+  if (/GLOSS/.test(u)) return 'GLOSS';
+  return 'PAINT';
+}
+async function pkCollect() {
+  const map = {};
+  const add = (name, type, t) => {
+    name = String(name || '').trim().toUpperCase().replace(/\s+/g, ' ');
+    if (!name || name.length < 2) return;
+    const k = pnKey(name);
+    const e = map[k] || (map[k] = { name, n: 0, last: 0, types: {} });
+    e.n++; e.last = Math.max(e.last, t || 0);
+    if (type) e.types[type] = (e.types[type] || 0) + 1;
+    if ((t || 0) >= e.last) e.name = name;
+  };
+  Object.values(getStorage()).forEach(d => (d && d.products || []).forEach(p => add(p.name, p.type, d.mt || Date.parse(d.savedAt) || 0)));
+  try { (specCache.length ? specCache : await specLoadAll()).forEach(r => ((r.parse && r.parse.items) || []).forEach(i => add(i.name, i.type, r.mt || r.createdAt || 0))); } catch (e) {}
+  try { (await testLoadAll()).forEach(t => (t.items || []).forEach(i => { if (!i.removed) add(i.name, i.type, t.mt || t.updatedAt || 0); if (i.specName) add(i.specName, i.type, 0); })); } catch (e) {}
+  Object.values(stockAll()).forEach(r => (r && r.items || []).forEach(i => add(i.name, i.type, r.mt || 0)));
+  try { JSON.parse(localStorage.getItem(NAMES_KEY) || '[]').forEach(n => add(n, '', 0)); } catch (e) {}
+  return Object.values(map).map(e => {
+    const ts = Object.entries(e.types).sort((a, b) => b[1] - a[1]);
+    return { name: e.name, type: ts.length ? ts[0][0] : guessType(e.name), n: e.n, last: e.last };
+  });
+}
+function pkBox(btn) {
+  const box = btn.closest('.pcard, .ocr-item, .te-row');
+  const ta = box.querySelector('textarea');
+  const sel = [...box.querySelectorAll('select')].find(s => [...s.options].some(o => o.value === 'HARDENER' || o.text === 'HARDENER'));
+  return { box, ta, sel };
+}
+async function pkOpen(btn) {
+  pk.btn = btn;
+  const { sel, ta } = pkBox(btn);
+  pk.type = sel ? sel.value : '';
+  pk.pick = '';
+  pk.all = await pkCollect();
+  $('pkQ').value = '';
+  $('pkEdit').style.display = 'none';
+  $('pkName').value = (ta && ta.value.trim()) || '';
+  if ($('pkName').value) pkSelect($('pkName').value, true);
+  pkRender();
+  showOverlay('pkAct');
+  growName($('pkName'));
+}
+function pkRender() {
+  const types = ['', ...TYPES];
+  $('pkTypes').innerHTML = types.map(t => {
+    const c = pk.all.filter(x => !t || x.type === t).length;
+    return `<button class="${t === pk.type ? 'on' : ''}" onclick="pk.type='${t}';pkRender()">${t || '전체'} ${c}</button>`;
+  }).join('');
+  const q = pnKey($('pkQ').value);
+  const list = pk.all.filter(x => (!pk.type || x.type === pk.type) && (!q || pnKey(x.name).includes(q)))
+    .sort((a, b) => b.n - a.n || b.last - a.last || a.name.localeCompare(b.name)).slice(0, 200);
+  $('pkList').innerHTML = list.length
+    ? list.map(x => `<button class="${pk.pick && pnKey(x.name) === pnKey(pk.pick) ? 'on' : ''}" onclick="pkSelect(this.dataset.n)" data-n="${esc(x.name)}"><span>${esc(x.name)}</span><small>${pk.type ? '' : x.type + ' · '}${x.n}회</small></button>`).join('')
+    : `<div class="pk-none">${pk.all.length ? '찾는 도료가 없습니다. 직접 입력해 넣으세요.' : '아직 저장된 도료가 없습니다.'}</div>`;
+}
+const pkBase = n => String(n || '').replace(/\s*#\s*RE\.?\s*\d*\s*$/i, '').trim();
+function pkSelect(name, silent) {
+  pk.pick = name;
+  const t = (pk.all.find(x => pnKey(x.name) === pnKey(name)) || {}).type;
+  if (t) pk.btn.dataset.pt = t; else delete pk.btn.dataset.pt;
+  $('pkName').value = name;
+  const base = pkBase(name);
+  const re = new RegExp('^' + pnKey(base).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '#RE\\.?(\\d+)$');
+  let max = 0;
+  pk.all.forEach(x => { const m = pnKey(x.name).match(re); if (m) max = Math.max(max, +m[1]); });
+  const sfx = [max + 1]; if (max >= 1) sfx.push(max);
+  $('pkSfx').innerHTML = sfx.map(k => `<button onclick="pkSfx('#RE.${k}')">＋ #RE.${k}${k === max + 1 ? ' (다음)' : ''}</button>`).join('')
+    + (base !== name ? `<button onclick="pkSfx('')" style="background:var(--field);color:var(--ink)">원래 이름</button>` : '');
+  $('pkEdit').style.display = '';
+  growName($('pkName'));
+  if (!silent) {
+    pkRender();
+    const t2 = $('pkName');
+    setTimeout(() => { t2.focus(); t2.setSelectionRange(t2.value.length, t2.value.length); t2.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
+  }
+}
+function pkSfx(s) {
+  const t = $('pkName');
+  t.value = pkBase(pk.pick || t.value) + s; growName(t);
+  t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+}
+function pkApply() {
+  const name = $('pkName').value.trim().toUpperCase();
+  if (!name) { toast('도료를 고르거나 이름을 입력하세요'); return; }
+  const { ta, sel } = pkBox(pk.btn);
+  const type = pk.pick && pnKey(pkBase(pk.pick)) === pnKey(pkBase(name)) ? pk.btn.dataset.pt : '';
+  closeOverlay();
+  ta.value = name;
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+  if (type && sel && sel.value !== type && [...sel.options].some(o => (o.value || o.text) === type)) {
+    sel.value = type;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  try { const all = JSON.parse(localStorage.getItem(NAMES_KEY) || '[]'); if (!all.includes(name)) { all.unshift(name); localStorage.setItem(NAMES_KEY, JSON.stringify(all.slice(0, 500))); } } catch (e) {}
 }
 function specColorsFor(c, m) { return [...new Set(specCache.filter(r => stockId(r.customer, r.model) === stockId(c, m) && r.color).map(r => r.color.toUpperCase()))]; }
 let ca = { pairs: [] };
