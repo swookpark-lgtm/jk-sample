@@ -3386,9 +3386,20 @@ function specFname(r) {
 function specLabel(r) { return [r.customer, r.model, r.item, r.color].filter(Boolean).join(' · ') + (r.date ? '  ' + r.date.replace(/-/g, '.') : ''); }
 /* 사진 줄이기: 긴 변 2000px JPEG + 목록용 작은 그림 */
 async function shrinkImage(file) {
-  const img = await loadImg(file);
-  const s = Math.min(1, 2000 / Math.max(img.width, img.height));
-  const c = mkCanvas(Math.round(img.width * s), Math.round(img.height * s));
+  let img;
+  try { img = await loadImg(file); }
+  catch (e) {
+    // 원본을 다시 못 열면: createImageBitmap → 화면에 떠 있는 사양서 그림 순으로 시도
+    try { img = await createImageBitmap(file); }
+    catch (e2) {
+      const shown = [$('srImg'), $('viewerImg'), $('dockImg')].find(x => x && x.complete && x.naturalWidth);
+      if (!shown) throw e;
+      img = shown;
+    }
+  }
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const s = Math.min(1, 2000 / Math.max(iw, ih));
+  const c = mkCanvas(Math.round(iw * s), Math.round(ih * s));
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
   const ts = 240 / Math.max(c.width, c.height);
@@ -3523,10 +3534,16 @@ function srFill(h) {
   set('srCustomer', normCust(h.customer)); set('srModel', h.model); set('srColor', h.color); set('srItem', h.item);
   if (h.date && !$('srDate').value) $('srDate').value = h.date;
 }
+/* 고른 사진을 바로 앱 메모리로 복사 (폰에서는 나중에 원본 파일을 다시 못 여는 경우가 있음) */
+async function memFile(file) {
+  try { const buf = await file.arrayBuffer(); return new Blob([buf], { type: file.type || 'image/jpeg' }); }
+  catch (e) { console.warn('memFile', e); return file; }
+}
 async function onSpecRegFile(input) {
-  const file = input.files && input.files[0];
+  let file = input.files && input.files[0];
+  if (!file) { input.value = ''; return; }
+  file = await memFile(file);
   input.value = '';
-  if (!file) return;
   await specLoadAll();
   openSpecReg(file, null);
   srRunOcr(file, false);
@@ -4953,6 +4970,7 @@ function riParse(lines) {
 }
 async function riPick(file) {
   if (!file) return;
+  file = await memFile(file);          // 폰에서 원본을 다시 못 여는 문제 방지
   ri = { file, url: URL.createObjectURL(file), data: null, busy: true };
   $('riImg').src = ri.url; $('riBody').hidden = true; $('riSave').disabled = true;
   $('riStatus').textContent = '의뢰서 사진을 읽는 중…';
