@@ -46,6 +46,18 @@
   .appbar .date { font-family: var(--num); font-size: 1rem; color: var(--ink); background: #fff; border-radius: 12px; padding: 6px 12px; white-space: nowrap; letter-spacing: .5px; }
 
   /* 요약: 큰 위젯 1 + 작은 카드 2 */
+  @keyframes qkFlash { 0% { box-shadow: 0 0 0 3px #f0a43c; } 100% { box-shadow: var(--shadow); } }
+  section.card.qk-flash { animation: qkFlash 1.4s ease-out; }
+  .quick { max-width: 720px; margin: 12px auto 0; padding: 0 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .qk { position: relative; border: none; background: #fff; border-radius: 22px; box-shadow: var(--shadow); padding: 14px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: var(--ink); min-width: 0; }
+  .qk:active { transform: scale(.97); }
+  .qk-n { position: absolute; top: 8px; left: 10px; font-family: var(--num); font-size: .9rem; font-weight: 700; color: var(--muted); }
+  .qk-ic { width: 46px; height: 46px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .qk-ic .i { width: 24px; height: 24px; }
+  .q1 .qk-ic { background: #2f6fd6; } .q2 .qk-ic { background: #f0a43c; } .q3 .qk-ic { background: #1f8a46; }
+  .qk b { font-size: .86rem; font-weight: 800; line-height: 1.3; }
+  .qk b i { font-style: normal; white-space: nowrap; letter-spacing: -.3px; }
+  .qk em { font-style: normal; font-size: .68rem; font-weight: 600; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .stats { max-width: 720px; margin: 12px auto 0; padding: 0 12px; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; }
   .stat { background: #fff; border-radius: 20px; padding: 12px 14px; box-shadow: var(--shadow); min-width: 0; }
   .stat span { display: block; font-size: .68rem; font-weight: 700; color: var(--muted); letter-spacing: .5px; }
@@ -555,6 +567,11 @@
     html { font-size: 15px; }
     body { padding-bottom: 110px; }
     header.appbar { max-width: 1560px; padding: 20px 28px 4px; }
+    .quick { max-width: 1560px; padding: 0 24px; gap: 16px; }
+    .qk { flex-direction: row; justify-content: flex-start; text-align: left; padding: 16px 22px; gap: 16px; }
+    .qk-n { position: static; font-size: 1.4rem; }
+    .qk b { font-size: 1.05rem; } .qk b br { display: none; }
+    .qk em { margin-left: auto; font-size: .8rem; }
     .stats { max-width: 1560px; padding: 0 24px; grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: auto; }
     .stats .stat { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 20px; }
     .stats .stat.big { grid-row: auto; grid-column: auto; flex-direction: row; padding: 14px 24px; }
@@ -812,7 +829,15 @@
   <div class="ab-right"><button id="syncBtn" data-state="off" onclick="openSync()" aria-label="서버 동기화"><span class="sy-lbl">서버 동기화</span><svg class="i"><use href="#i-cloud"/></svg><i></i></button><div class="date" id="todayChip"></div></div>
 </header>
 
-<div class="stats">
+<nav class="quick">
+  <button class="qk q1" onclick="goSec('secSpec')"><span class="qk-n">1</span><span class="qk-ic"><svg class="i"><use href="#i-img"/></svg></span>
+    <b>도장사양서 <br><i>등록·검색·수정</i></b><em id="qkSpec">사양서 보관</em></button>
+  <button class="qk q2" onclick="goSec('secSample')"><span class="qk-n">2</span><span class="qk-ic"><svg class="i"><use href="#i-doc"/></svg></span>
+    <b>샘플 <br><i>신청하기</i></b><em id="qkSample">도료 신청서 작성</em></button>
+  <button class="qk q3" onclick="goSec('secTest')"><span class="qk-n">3</span><span class="qk-ic"><svg class="i"><use href="#i-flask"/></svg></span>
+    <b>테스트 <br><i>기록·검색하기</i></b><em id="qkTest">테스트 결과 기록</em></button>
+</nav>
+<div class="stats" style="display:none">
   <div class="stat big ticks recent" id="stRecent" onclick="openRecentReq()"><span>최근 샘플주문</span><b id="stRcWho">—</b><em id="stRcModel">저장한 의뢰서가 없습니다</em><i id="stRcDate"></i>
     <b id="stKg" style="display:none"></b><em id="stKgSub" style="display:none"></em></div>
   <div class="stat"><span>제품</span><b id="stItems">0<small>종</small></b><em id="stItemsSub">레이어 0개</em></div>
@@ -821,7 +846,7 @@
 
 <main>
   <!-- 1. 도장사양서 등록·검색·수정 -->
-  <section class="card">
+  <section class="card" id="secSpec">
     <h2><span class="tile"><svg class="i"><use href="#i-img"/></svg></span><span class="ttl"><span>도장사양서 등록 · 검색 · 수정<span class="lib-cnt" id="specCount"></span></span><span class="vn">Đăng ký · Tìm kiếm · Sửa bảng quy cách sơn</span></span></h2>
     <div class="btns2">
       <button class="btn dark btn-col" onclick="$('srCam').click()"><svg class="i"><use href="#i-cam"/></svg>촬영해서 등록<small>Chụp & lưu</small></button>
@@ -835,7 +860,7 @@
   </section>
 
   <!-- 2. 샘플 신청하기 (저장 / 불러오기) -->
-  <section class="card">
+  <section class="card" id="secSample">
     <h2><span class="tile g"><svg class="i"><use href="#i-folder"/></svg></span><span class="ttl">샘플 신청하기<span class="vn">Đặt mẫu sơn · 저장 / 불러오기</span></span></h2>
     <div class="recent-head"><span>최근 저장</span><button onclick="openLibrary()">전체 보기 <svg class="i"><use href="#i-chev"/></svg></button></div>
     <div class="recent" id="recentRow"></div>
@@ -909,7 +934,7 @@
   </section>
 
   <!-- 3. 테스트 기록하기 · 검색하기 -->
-  <section class="card">
+  <section class="card" id="secTest">
     <h2><span class="tile"><svg class="i"><use href="#i-flask"/></svg></span><span class="ttl"><span>테스트 기록하기 · 검색하기<span class="lib-cnt" id="testCount"></span></span><span class="vn">Ghi · Tìm kết quả thử nghiệm</span></span></h2>
     <div class="btns2">
       <button class="btn dark btn-col" onclick="openTestPick()"><svg class="i"><use href="#i-plus"/></svg>테스트 기록하기<small>Ghi thử nghiệm</small></button>
@@ -1944,6 +1969,27 @@ async function userToggle(id) {
   await userSave({ id, active: !off }); userRender();
 }
 addEventListener('load', () => setTimeout(gateCheck, 300));
+
+/* ---------- 첫 화면 바로가기 (1 사양서 · 2 샘플 신청 · 3 테스트 기록) ---------- */
+function goSec(id) {
+  const el = $(id); if (!el) return;
+  const y = el.getBoundingClientRect().top + window.scrollY - 10;
+  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  el.classList.remove('qk-flash'); void el.offsetWidth; el.classList.add('qk-flash');
+}
+function qkUpdate() {
+  const num = id => { const t = ($(id) && $(id).textContent || '').replace(/\D/g, ''); return t ? +t : 0; };
+  const sc = num('specCount'), tc = num('testCount');
+  if ($('qkSpec')) $('qkSpec').textContent = sc ? `사양서 ${sc}건` : '사양서 보관';
+  if ($('qkTest')) $('qkTest').textContent = tc ? `기록 ${tc}건` : '테스트 결과 기록';
+  const who = $('stRcWho') ? $('stRcWho').textContent.trim() : '';
+  if ($('qkSample')) $('qkSample').textContent = who && who !== '—' ? `최근 ${who} ${($('stRcModel') || {}).textContent || ''}`.trim() : '도료 신청서 작성';
+}
+addEventListener('load', () => {
+  qkUpdate();
+  const mo = new MutationObserver(qkUpdate);
+  ['specCount', 'testCount', 'stRcWho', 'stRcModel'].forEach(id => { const e = $(id); if (e) mo.observe(e, { childList: true, characterData: true, subtree: true }); });
+});
 
 /* 시작할 때 · 앱으로 돌아올 때 자동 동기화 */
 addEventListener('load', () => { if (syncOn()) { syncSetState('ok', ''); setTimeout(() => syncNow(false), 1500); } });
