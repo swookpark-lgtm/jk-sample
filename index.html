@@ -1014,6 +1014,16 @@
     width: 48px !important; height: 48px !important; box-shadow: 0 4px 12px rgba(46,227,110,.45) !important; border: none !important; }
   .nb-menu svg, .sf-menu svg, #viewer .vmenu svg { width: 26px; height: 26px; stroke-width: 2.8; }
   .tm-x { font-size: 1.35rem !important; font-weight: 900 !important; }
+  /* 옆 메뉴 위쪽: 글자 크기 조절 */
+  .tm-h { gap: 6px; }
+  .tm-h > b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tm-h > b .vi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tm-fs { display: flex; align-items: center; gap: 4px; flex: none; margin-right: 6px; background: #fff; border-radius: 999px; padding: 3px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .tm-fs button { border: none; width: 36px; height: 36px; border-radius: 50%; background: var(--field); color: #1c1c1e; font-weight: 800; font-size: .95rem; padding: 0; line-height: 1; }
+  .tm-fs button sup { font-size: .7em; margin-left: 1px; }
+  .tm-fs em { font-style: normal; font-size: .68rem; font-weight: 700; color: var(--muted); min-width: 32px; text-align: center; }
+  .tm-fs .vi, .tm-fs small { display: none !important; }
+  @media (max-width: 999px) { .home .ios-row.fs-row { display: none !important; } }
   .tm-row .tm-ic { color: #3A3A3C !important; border-color: #3A3A3C !important; }
   #tabMenu .act-card::before { content: ''; position: absolute; left: 6px; top: 50%; width: 4px; height: 44px; margin-top: -22px; border-radius: 2px; background: #d1d1d6; }
   @media (max-width: 999px) {
@@ -1116,7 +1126,7 @@
     <div class="eyebrow">JK GLOBAL</div>
     <h1>JK개발기록</h1>
     <p>Nhật ký phát triển JK</p>
-    <p class="app-ver">버전 <b id="appVer">v9.1</b> · Phiên bản</p>
+    <p class="app-ver">버전 <b id="appVer">v9.3</b> · Phiên bản</p>
   </div>
   <div class="ab-right"><button id="syncBtn" data-state="off" onclick="openSync()" aria-label="서버 동기화"><span class="sy-lbl">서버 동기화</span><svg class="i"><use href="#i-cloud"/></svg><i></i></button><div class="date" id="todayChip"></div><span class="fs-ctl pc-only"><button onclick="fsStep(-1)" aria-label="글자 작게">가−</button><button onclick="fsStep(1)" aria-label="글자 크게">가＋</button></span></div>
 </header>
@@ -1147,7 +1157,7 @@
   <div class="ios-cap">설정</div>
   <div class="ios-group">
     <button class="ios-row" onclick="openSync()" style="--gc:#8e8e93"><span class="ios-ic"><svg class="i"><use href="#i-cloud"/></svg></span><span class="ios-t"><b>서버 동기화</b><small id="hmSync">구글 드라이브</small></span><span class="ios-chev">›</span></button>
-    <div class="ios-row" style="--gc:#8e8e93"><span class="ios-ic"><b style="font-size:1rem;color:#fff">가</b></span><span class="ios-t"><b>글자 크기</b><small id="fsLbl">100%</small></span>
+    <div class="ios-row fs-row" style="--gc:#8e8e93"><span class="ios-ic"><b style="font-size:1rem;color:#fff">가</b></span><span class="ios-t"><b>글자 크기</b><small id="fsLbl">100%</small></span>
       <span class="fs-ctl"><button onclick="fsStep(-1)" aria-label="글자 작게">−</button><button onclick="fsStep(1)" aria-label="글자 크게">＋</button></span></div>
   </div>
 </div>
@@ -1167,7 +1177,7 @@
 </div>
 <div id="tabMenu" class="act">
   <div class="act-card">
-    <div class="tm-h"><b id="tmTitle">메뉴</b><button class="tm-x" onclick="closeOverlay()" aria-label="닫기">✕</button></div>
+    <div class="tm-h"><b id="tmTitle">메뉴</b><span class="tm-fs"><button onclick="fsStep(-1)" aria-label="글자 작게">가<sup>−</sup></button><em id="tmFsLbl">100%</em><button onclick="fsStep(1)" aria-label="글자 크게">가<sup>＋</sup></button></span><button class="tm-x" onclick="closeOverlay()" aria-label="닫기">✕</button></div>
     <div id="tmList"></div>
     <button class="btn block tm-close" onclick="closeOverlay()">닫기</button>
   </div>
@@ -1587,7 +1597,7 @@
       <button class="btn light block" style="min-height:48px" onclick="$('tiIn').click()"><svg class="i"><use href="#i-open"/></svg><span>업무진행 엑셀 가져오기</span></button>
       <button class="btn light block" style="min-height:48px" onclick="exportWorkXlsx()"><svg class="i"><use href="#i-share"/></svg><span>업무진행 엑셀로 내보내기</span></button>
     </div>
-    <button class="btn dark block" id="tlXlsx" style="margin-top:8px;min-height:48px" onclick="exportTestsXlsx(tlCurrent)"><svg class="i"><use href="#i-grid"/></svg><span>고객 제출용 문서 (보이는 기록) · 엑셀·이미지·PDF</span></button>
+    <button class="btn dark block" id="tlXlsx" style="display:none !important" onclick="exportTestsXlsx(tlCurrent)"><svg class="i"><use href="#i-grid"/></svg><span>고객 제출용 문서 (보이는 기록) · 엑셀·이미지·PDF</span></button>
     <button class="db-wipe-link" onclick="openWipe('tests')"><svg class="i"><use href="#i-trash"/></svg>DB 지우기 (처음부터 다시 만들기)</button>
     <input type="file" id="tiIn" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onchange="tiPick(this.files[0]); this.value=''">
     <div class="ss-tools"><span class="tl-hint">눌러서 열기 · 고치기 · 의뢰서에 적용</span><button class="ss-sort" id="tlSort" onclick="tl.asc=!tl.asc;renderTestList()"><svg class="i"><use href="#i-sort"/></svg><span>최신순</span></button></div>
@@ -2329,6 +2339,7 @@ function fsApply(v) {
   document.documentElement.style.setProperty('--fs', v);
   try { localStorage.setItem(FS_KEY, v); } catch (e) {}
   if ($('fsLbl')) $('fsLbl').textContent = Math.round(v * 100) + '%';
+  if ($('tmFsLbl')) $('tmFsLbl').textContent = Math.round(v * 100) + '%';
   setTimeout(() => typeof growAll === 'function' && growAll(), 50);
 }
 function fsStep(d) { const cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs')) || 1; fsApply(cur + d * 0.05); }
@@ -2504,7 +2515,7 @@ function qkUpdate() {
   [['qkSpec', 'hmSpec'], ['qkSample', 'hmSample'], ['qkTest', 'hmTest']].forEach(([a, b]) => { if ($(a) && $(b)) $(b).textContent = $(a).textContent; });
 }
 document.body.dataset.tab = 'home';
-addEventListener('load', () => { sheetFabs(); setTimeout(() => { booted = true; }, 1500); const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs')) || 1; if ($('fsLbl')) $('fsLbl').textContent = Math.round(v * 100) + '%'; });
+addEventListener('load', () => { sheetFabs(); setTimeout(() => { booted = true; }, 1500); const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs')) || 1; if ($('fsLbl')) $('fsLbl').textContent = Math.round(v * 100) + '%'; if ($('tmFsLbl')) $('tmFsLbl').textContent = Math.round(v * 100) + '%'; });
 addEventListener('load', () => {
   qkUpdate();
   const mo = new MutationObserver(qkUpdate);
@@ -2523,8 +2534,9 @@ function viScan() {
   viBusy = false;
   document.querySelectorAll(VI_SEL).forEach(el => {
     if (el.querySelector('.vn, .vi, small, em')) return;
+    if (el.closest('.tm-fs')) return;
     const nx = el.nextElementSibling;
-    if (nx && VI_LETTERS.test(nx.textContent || '')) return;       // 바로 옆에 이미 베트남어 설명이 있음
+    if (nx && !nx.classList.contains('tm-fs') && VI_LETTERS.test(nx.textContent || '')) return;       // 바로 옆에 이미 베트남어 설명이 있음
     const k = viKey(el.textContent);
     let v = VI[k];
     if (!v) for (const [rx, rp] of VI_RX) if (rx.test(k)) { v = k.replace(rx, rp); break; }
