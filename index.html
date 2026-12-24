@@ -762,7 +762,14 @@
   .pvrow input::-webkit-outer-spin-button, .pvrow input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .pvrow input[type=number] { -moz-appearance: textfield; appearance: textfield; }
   .pvrow.foot { background: #fafafa; border-bottom: none; padding: 14px 8px 14px 14px; }
-  .pvrow.foot div { font-family: var(--num); font-size: 1.5rem; font-weight: 600; text-align: center; }
+  .pvrow.foot div { font-family: var(--num); font-size: 1.05rem; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip; letter-spacing: -.3px; }
+  .pvrow.foot #pvTotalKg { color: var(--c-sample, #FF9500); }
+  .pvrow.foot { grid-template-columns: 1fr 66px 68px 30px !important; padding-left: 10px !important; }
+  .pvrow.foot div:not(:first-child) { font-size: .98rem; }
+  .pv-go { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 6px; }
+  .pv-go .btn { min-height: 56px; font-size: 1.02rem; font-weight: 800; }
+  .pv-edit { background: #fff !important; color: var(--ink) !important; box-shadow: inset 0 0 0 1.5px #d1d1d6; }
+  .pv-next { background: var(--c-sample, #FF9500) !important; color: #fff !important; }
   .pvrow.foot div:first-child { font-family: 'Noto Sans KR', sans-serif; font-size: .95rem; font-weight: 800; text-align: left; }
   /* 밀어서 삭제 */
   .sw { position: relative; overflow: hidden; }
@@ -977,6 +984,7 @@
   .appbar .date { background: #fff !important; color: #1c1c1e !important; font-weight: 700 !important; font-size: .86rem !important;
     padding: 7px 14px !important; border-radius: 999px !important; line-height: 1.2; letter-spacing: 0 !important;
     box-shadow: 0 1px 3px rgba(0,0,0,.08); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  @media (max-width: 999px) { #secSample { display: none !important; } }   /* 휴대폰: 샘플 신청하기 안내 칸 숨김 (버튼은 ≡ 메뉴 안에 있음) */
   .appbar .app-ver { margin: 2px 0 0; font-size: .7rem; font-style: normal; color: var(--muted); letter-spacing: .2px; }
   .appbar .app-ver b { font-weight: 700; color: #3a3a3c; }
   .appbar .date::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #FF3B30; flex: none; }
@@ -1007,6 +1015,7 @@
   .nb-menu svg, .sf-menu svg, #viewer .vmenu svg { width: 26px; height: 26px; stroke-width: 2.8; }
   .tm-x { font-size: 1.35rem !important; font-weight: 900 !important; }
   .tm-row .tm-ic { color: #3A3A3C !important; border-color: #3A3A3C !important; }
+  #tabMenu .act-card::before { content: ''; position: absolute; left: 6px; top: 50%; width: 4px; height: 44px; margin-top: -22px; border-radius: 2px; background: #d1d1d6; }
   @media (max-width: 999px) {
     .navbar { background: rgba(242,242,247,.88); border-bottom: none; height: 56px; }
     .navbar b { color: #000; font-weight: 700; }
@@ -1032,6 +1041,42 @@
     .sheet .sheet-body { padding-bottom: 30px !important; }
     #viewer .vbtns { bottom: calc(20px + env(safe-area-inset-bottom)) !important; }
   }
+
+  /* ===== 제품 카드: 레이어별 색 구분 + 가는 글씨 ===== */
+  :root { --LY-BC1: #5E6C84; --LY-BC1-l: #EEF2F8; --LY-BC2: #FF9500; --LY-BC2-l: #FFF4E6; --LY-COLOR: #32ADE6; --LY-COLOR-l: #E9F6FD; --LY-CC: #34C759; --LY-CC-l: #EAF8EE; }
+  .pcard.L-BC1 { background: var(--LY-BC1-l); border-left: 5px solid var(--LY-BC1) !important; }
+  .pcard.L-BC2 { background: var(--LY-BC2-l); border-left: 5px solid var(--LY-BC2) !important; }
+  .pcard.L-COLOR { background: var(--LY-COLOR-l); border-left: 5px solid var(--LY-COLOR) !important; }
+  .pcard.L-CC { background: var(--LY-CC-l); border-left: 5px solid var(--LY-CC) !important; }
+  .pcard .type, .pcard .name, .pcard .ratio, .pcard .kg, .pcard .kg b, .pcard .ratio-wrap span, .pcard .kg em { font-weight: 300 !important; }
+  .pcard .type, .pcard .name, .pcard .ratio { background: #fff !important; }
+  .pcard .kg { background: #fff; }
+  .pcard .layer { font-weight: 800 !important; }
+  .pcard .type { font-size: .74rem !important; letter-spacing: -.3px; padding-left: 2px !important; padding-right: 2px !important; }
+  /* 다음 레이어가 시작되는 카드 위에 여백 */
+  .pcard.L-BC1 + .pcard:not(.L-BC1), .pcard.L-BC2 + .pcard:not(.L-BC2), .pcard.L-COLOR + .pcard:not(.L-COLOR), .pcard.L-CC + .pcard:not(.L-CC) { margin-top: 16px; }
+  .brief-btn { margin-top: 10px; background: var(--c-sample, #FF9500) !important; color: #fff !important; min-height: 52px; font-weight: 800; }
+  /* ===== 간결하게 보기 ===== */
+  #briefSheet { z-index: 158; }
+  #briefSheet .brief-card { top: 0; bottom: 0; max-height: none; height: 100%; border-radius: 0; display: flex; flex-direction: column; padding: calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)); font-size: var(--bf, 1rem); }
+  .bf-top { background: var(--field); border-radius: 14px; padding: .6em .8em; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .25em .6em; }
+  .bf-top div { min-width: 0; } .bf-top small { display: block; font-size: .62em; color: var(--muted); font-weight: 600; }
+  .bf-top b { display: block; font-size: .86em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bf-top .wide { grid-column: span 2; }
+  .bf-body { flex: 1; overflow: hidden; margin-top: .5em; }
+  .bf-ly { border-top: 1px solid #d1d1d6; padding: .35em 0 .3em; display: grid; grid-template-columns: 1.35em 1fr; gap: .45em; align-items: stretch; }
+  .bf-ly:first-child { border-top: none; }
+  .bf-chip { font-size: .62em; font-weight: 800; color: #fff; border-radius: 999px; text-align: center; padding: .4em 0; line-height: 1.05; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .bf-rows { display: grid; gap: .12em; }
+  .bf-row { display: grid; grid-template-columns: 4.4em 1fr 2.6em 3.4em; gap: .4em; font-size: .78em; font-weight: 300; align-items: baseline; }
+  .bf-row .t { color: var(--muted); font-size: .9em; } .bf-row .n { word-break: break-all; } .bf-row .r, .bf-row .k { text-align: right; font-variant-numeric: tabular-nums; }
+  .bf-row .k { font-weight: 600; }
+  .bf-meta { font-size: .66em; color: var(--muted); margin: .1em 0 .1em; }
+  .bf-sum { border-top: 1px solid #d1d1d6; padding-top: .4em; font-size: .8em; display: flex; justify-content: space-between; font-weight: 600; }
+  .bf-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; flex: none; }
+  .bf-btns .btn { min-height: 54px; font-size: 1rem; }
+  .bf-cancel { background: var(--field) !important; color: var(--ink) !important; }
+  .bf-ok { background: var(--c-sample, #FF9500) !important; color: #fff !important; }
 </style>
 </head>
 <body>
@@ -1071,7 +1116,7 @@
     <div class="eyebrow">JK GLOBAL</div>
     <h1>JK개발기록</h1>
     <p>Nhật ký phát triển JK</p>
-    <p class="app-ver">버전 <b id="appVer">v8.6</b> · Phiên bản</p>
+    <p class="app-ver">버전 <b id="appVer">v9.1</b> · Phiên bản</p>
   </div>
   <div class="ab-right"><button id="syncBtn" data-state="off" onclick="openSync()" aria-label="서버 동기화"><span class="sy-lbl">서버 동기화</span><svg class="i"><use href="#i-cloud"/></svg><i></i></button><div class="date" id="todayChip"></div><span class="fs-ctl pc-only"><button onclick="fsStep(-1)" aria-label="글자 작게">가−</button><button onclick="fsStep(1)" aria-label="글자 크게">가＋</button></span></div>
 </header>
@@ -1110,6 +1155,16 @@
 <div class="navbar"><button class="nb-back" onclick="goHome()" aria-label="처음으로">‹</button><b id="nbTitle"></b><button class="nb-menu" onclick="openTabMenu()" aria-label="메뉴"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
 <!-- 휴대폰: 아래 둥근 메뉴 버튼 → 위로 올라오는 메뉴 -->
 <button id="tabFab" onclick="openTabMenu()"><span class="tf-ic">︿</span>메뉴</button>
+<div id="briefSheet" class="act">
+  <div class="act-card brief-card">
+    <div class="bf-top" id="bfTop"></div>
+    <div class="bf-body" id="bfBody"></div>
+    <div class="bf-btns">
+      <button class="btn block bf-cancel" onclick="briefCancel()">취소<small>Hủy</small></button>
+      <button class="btn dark block bf-ok" onclick="briefOk()">확인<small>Xác nhận</small></button>
+    </div>
+  </div>
+</div>
 <div id="tabMenu" class="act">
   <div class="act-card">
     <div class="tm-h"><b id="tmTitle">메뉴</b><button class="tm-x" onclick="closeOverlay()" aria-label="닫기">✕</button></div>
@@ -1193,6 +1248,7 @@
       <button class="L-CC" onclick="addToLayer('CC')">＋CC<small>Thêm</small></button>
     </div>
     <button class="btn grey block" onclick="addRow(); scrollLast()"><svg class="i"><use href="#i-plus"/></svg>제품 추가 <small style="display:inline;margin-left:4px">Thêm dòng</small></button>
+    <button class="btn block brief-btn" onclick="openBrief()"><svg class="i"><use href="#i-doc"/></svg>간결하게 보기 <small style="display:inline;margin-left:4px">Xem tóm tắt</small></button>
     <p class="note">KG = 주제 기준 × RATIO ÷ 100 (입력 즉시 자동 계산)</p>
   </section>
 
@@ -2318,6 +2374,83 @@ function openTabMenu() {
   $('tmSync').onclick = () => { closeOverlay(); openSync(); };
   $('tmHome').onclick = () => { closeOverlay(); goHome(); };
 }
+/* ================== 간결하게 보기: 신청서 전체를 한 화면에 ================== */
+const LY_COLOR = { BC1: 'var(--LY-BC1)', BC2: 'var(--LY-BC2)', COLOR: 'var(--LY-COLOR)', CC: 'var(--LY-CC)' };
+function openBrief() {
+  const v = id => ($(id) && $(id).value || '').trim();
+  const d = x => x ? x.replace(/^\d{4}-/, '').replace('-', '/') : '-';
+  $('bfTop').innerHTML = [
+    ['고객', v('delivery')], ['모델', v('modelName')], ['컬러', v('colorCode')],
+    ['요청 사유', v('progress'), 'wide'], ['부위', v('item')],
+    ['요구일', d(v('reqDate'))], ['완료일', d(v('compDate'))], ['주제 기준', (v('baseQty') || '15') + ' KG']
+  ].map(([k, val, c]) => `<div class="${c || ''}"><small>${k}</small><b>${esc(val || '-')}</b></div>`).join('');
+  const cards = [...document.querySelectorAll('#productBody .pcard')], groups = [];
+  cards.forEach(c => {
+    const ly = c.querySelector('.layer') ? c.querySelector('.layer').value : '';
+    const row = { type: (c.querySelector('.type') || {}).value || '', name: ((c.querySelector('.name') || {}).value || '').trim(), ratio: (c.querySelector('.ratio') || {}).value || '', kg: ((c.querySelector('.kg b') || {}).textContent || '').trim() };
+    if (!row.name) return;
+    let g = groups[groups.length - 1];
+    if (!g || g.ly !== ly) { g = { ly, rows: [] }; groups.push(g); }
+    g.rows.push(row);
+  });
+  let tot = 0;
+  $('bfBody').innerHTML = groups.length ? groups.map(g => `<div class="bf-ly"><span class="bf-chip" style="background:${LY_COLOR[g.ly] || '#8e8e93'}">${[...String(g.ly)].map(ch => `<span>${esc(ch)}</span>`).join('')}</span><div class="bf-rows">${g.rows.map(r => { tot += parseFloat(r.kg) || 0; return `<div class="bf-row"><span class="t">${esc(r.type)}</span><span class="n">${esc(r.name)}</span><span class="r">${esc(r.ratio)}</span><span class="k">${esc(r.kg)}KG</span></div>`; }).join('')}</div></div>`).join('')
+      + `<div class="bf-sum"><span>합계 · Tổng (${cards.length}줄)</span><span>${Math.round(tot * 100) / 100} KG</span></div>`
+    : '<p class="note">제품이 없습니다.</p>';
+  showOverlay('briefSheet');
+  briefFit();
+}
+/* 한 화면에 딱 맞게 글자 크기 자동 조절 */
+function briefFit() {
+  const card = document.querySelector('#briefSheet .brief-card'), body = $('bfBody');
+  let f = 1.05;
+  card.style.setProperty('--bf', f + 'rem');
+  requestAnimationFrame(() => {
+    for (let k = 0; k < 30 && body.scrollHeight > body.clientHeight + 1 && f > 0.62; k++) { f -= 0.025; card.style.setProperty('--bf', f.toFixed(3) + 'rem'); }
+    body.style.overflowY = body.scrollHeight > body.clientHeight + 1 ? 'auto' : 'hidden';
+  });
+}
+function briefOk() { closeOverlay(); setTimeout(() => openTabMenu(), 120); }
+function briefCancel() { closeOverlay(); setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 80); }
+
+/* 옆 메뉴: 오른쪽으로 밀어서 닫기 */
+(function () {
+  let sx = 0, sy = 0, dx = 0, drag = false, card = null, t0 = 0;
+  const start = e => {
+    card = document.querySelector('#tabMenu .act-card'); if (!card || !ovStack.includes('tabMenu')) return;
+    const p = e.touches ? e.touches[0] : e; sx = p.clientX; sy = p.clientY; dx = 0; drag = false; t0 = Date.now();
+  };
+  const move = e => {
+    if (!card || !sx) return;
+    const p = e.touches ? e.touches[0] : e, mx = p.clientX - sx, my = p.clientY - sy;
+    if (!drag) { if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.2 && mx > 0) { drag = true; card.style.transition = 'none'; } else return; }
+    dx = Math.max(0, mx);
+    card.style.transform = `translateX(${dx}px)`;
+    if (e.cancelable) e.preventDefault();
+  };
+  const end = () => {
+    if (!card) return;
+    if (drag) {
+      const fast = dx > 40 && Date.now() - t0 < 250;
+      card.style.transition = 'transform .2s ease-out';
+      if (dx > card.offsetWidth * 0.28 || fast) {
+        card.style.transform = 'translateX(110%)';
+        setTimeout(() => { closeOverlay(); card.style.transform = ''; card.style.transition = ''; }, 180);
+      } else { card.style.transform = ''; setTimeout(() => { card.style.transition = ''; }, 220); }
+      // 밀고 난 직후의 클릭(메뉴 실행) 막기
+      const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', stop, true); setTimeout(() => document.removeEventListener('click', stop, true), 300);
+    }
+    sx = 0; drag = false;
+  };
+  addEventListener('load', () => {
+    const el = $('tabMenu'); if (!el) return;
+    el.addEventListener('click', e => { if (e.target === el) closeOverlay(); });     // 어두운 바깥을 눌러도 닫힘
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('touchmove', move, { passive: false });
+    el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+    el.addEventListener('mousedown', start); addEventListener('mousemove', e => { if (sx) move(e); }); addEventListener('mouseup', () => { if (sx) end(); });
+  });
+})();
 /* 전체 화면 창(테스트 기록 입력 · 도료 계산 미리보기)의 아래 버튼줄도 같은 방식으로 */
 function sheetFabs() {
   document.querySelectorAll('.sheet').forEach(sh => {
@@ -2716,7 +2849,8 @@ function showPreview() {
     html += `<div class="pv-ex"><div class="pv-ex-h"><b>출력에서 뺀 도료 ${ex.length}개</b><button onclick="pvRestoreAll()">모두 복원</button></div>
       ${ex.map(n => `<div class="pv-ex-r"><span>${esc(n)}<small>${esc([...full[n].layers].join(', ') || '-')}</small></span><button data-n="${esc(n)}" onclick="pvRestore(this.dataset.n)">↺ 복원</button></div>`).join('')}</div>`;
   }
-  html += `<p class="note">자동 계산: 경화제(SH-400/SH-600/HARDENER)는 3KG, 그 외는 15KG 단위로 올림 · 통 = 주문 KG ÷ 포장 단위</p>`;
+  html += `<p class="note">자동 계산: 경화제(SH-400/SH-600/HARDENER)는 3KG, 그 외는 1KG 단위로 올림 · 통 = 필요한 통 개수</p>`;
+  html += `<div class="pv-go"><button class="btn block pv-edit" onclick="pvEdit()"><svg class="i"><use href="#i-edit"/></svg>수정하기<small>Sửa</small></button><button class="btn block pv-next" onclick="pvNext()"><svg class="i"><use href="#i-chev"/></svg>진행하기<small>Tiếp tục</small></button></div>`;
   $('previewContent').innerHTML = html;
   pvTotals();
   initSwipe();
@@ -2792,6 +2926,11 @@ function snack(msg, label, fn) {
 function pvCans(name, s, kg) {
   return cansOf(name, s.type, kg);
 }
+function pvNext() {                      // 진행하기: 미리보기 화면의 옆 메뉴(엑셀 · 이미지 · 문서 종류별 저장)
+  const b = document.querySelector('#pvSheet .sf-menu');
+  if (b) b.click(); else openDocPick();
+}
+function pvEdit() { closeOverlay(); setTab('sample'); setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 80); }
 function pvTotals() {
   const sumMap = getCalculatedData();
   let kg = 0, cans = 0;
