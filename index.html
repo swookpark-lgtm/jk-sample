@@ -79,6 +79,10 @@
   @keyframes blueRing { 0%, 100% { box-shadow: 0 0 0 2px #2f6fd6; } 50% { box-shadow: 0 0 0 2px rgba(47,111,214,.15); } }
   .warn-blink { color: #2f6fd6 !important; font-weight: 800 !important; animation: blueBlink 1s ease-in-out infinite; }
   .need-blink { animation: blueRing 1s ease-in-out infinite; background: #eef4ff !important; }
+  .dp-row { display: flex; align-items: center; gap: 12px; background: var(--field); border-radius: 14px; padding: 12px 14px; }
+  .dp-row input { width: 22px; height: 22px; accent-color: var(--purple, #AF52DE); }
+  .dp-row b { display: block; font-size: .95rem; } .dp-row small { display: block; font-size: .72rem; color: var(--muted); }
+  #docPick { z-index: 165; }
   .vn { font-size: .72rem; color: var(--muted); font-weight: 400; font-style: italic; }
   .vi { display: block; font-size: .68em; font-weight: 500; font-style: italic; opacity: .72; line-height: 1.25; margin-top: 1px; letter-spacing: 0; }
   .btn { flex-wrap: wrap; } .btn > .vi { flex-basis: 100%; text-align: center; margin-top: 0; }
@@ -987,13 +991,18 @@
   .tm-close { display: none !important; }
   .tm-row .tm-ic { background: transparent !important; color: var(--gc) !important; border: 1.6px solid currentColor; width: 36px; height: 36px; }
   .tm-row b { font-weight: 600 !important; }
-  .nb-menu, .sf-menu, #viewer .vmenu, .tm-x { background: var(--purple) !important; color: #fff !important; }
-  .tm-row .tm-ic { color: var(--purple) !important; }
+  /* 메뉴 버튼: 밝은 초록 둥근 네모 + 검은 아이콘 (첨부 예시와 같게, 크게) */
+  :root { --menu-green: #2EE36E; }
+  .nb-menu, .sf-menu, #viewer .vmenu, .tm-x { background: var(--menu-green) !important; color: #111 !important; border-radius: 14px !important;
+    width: 48px !important; height: 48px !important; box-shadow: 0 4px 12px rgba(46,227,110,.45) !important; border: none !important; }
+  .nb-menu svg, .sf-menu svg, #viewer .vmenu svg { width: 26px; height: 26px; stroke-width: 2.8; }
+  .tm-x { font-size: 1.35rem !important; font-weight: 900 !important; }
+  .tm-row .tm-ic { color: #3A3A3C !important; border-color: #3A3A3C !important; }
   @media (max-width: 999px) {
-    .navbar { background: rgba(242,242,247,.88); border-bottom: none; height: 52px; }
+    .navbar { background: rgba(242,242,247,.88); border-bottom: none; height: 56px; }
     .navbar b { color: #000; font-weight: 700; }
     .nb-back { left: 10px !important; top: 8px !important; width: 36px; height: 36px; border-radius: 50% !important; background: #fff !important; color: #000 !important; font-size: 1.5rem !important; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: flex; align-items: center; justify-content: center; padding: 0 2px 3px 0 !important; }
-    .nb-menu { display: flex; position: absolute; right: 10px; top: 8px; width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--tc); color: #fff; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+    .nb-menu { display: flex; position: absolute; right: 8px; top: 4px; width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--tc); color: #fff; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
     .sf-menu, .vmenu { display: flex; width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--gc, #000); color: #fff; align-items: center; justify-content: center; margin-right: 8px; flex: none; }
     .sheet-head { gap: 6px; } .sheet-head .hl { flex: 1; min-width: 0; }
     #viewer .vmenu { background: var(--c-spec); }
@@ -1140,7 +1149,7 @@
       <div><label class="f">요구일<span class="vn">Ngày yêu cầu</span></label><input type="date" id="reqDate"></div>
       <div><label class="f">완료시간<span class="vn">Hoàn thành</span></label><input type="date" id="compDate"></div>
     </div>
-    <label class="f">진행내용/수량<span class="vn">Nội dung tiến hành / Số lượng</span></label>
+    <label class="f">샘플 요청 사유 (진행내용/수량)<span class="vn">Lý do yêu cầu mẫu (Nội dung / Số lượng)</span></label>
     <input type="text" id="progress" value="신뢰성,수율검증">
     <label class="f">의뢰서 제목<span class="vn">Tiêu đề phiếu yêu cầu</span></label>
     <input type="text" id="titleText" value="샘플 의뢰서 (MOBASE A38 BLACK)" oninput="titleTouched=true">
@@ -1551,6 +1560,21 @@
   <div class="sheet-foot">
     <button class="btn dark btn-col" onclick="calculateAndDownload()"><svg class="i"><use href="#i-grid"/></svg>엑셀 출력<small>Xuất Excel</small></button>
     <button class="btn blue btn-col" onclick="exportImage()"><svg class="i"><use href="#i-img"/></svg>이미지 출력<small>Xuất ảnh</small></button>
+    <button class="btn dark btn-col" onclick="openDocPick()"><svg class="i"><use href="#i-share"/></svg>문서 종류별 저장<small>Lưu theo loại tài liệu (Excel · Ảnh · PDF)</small></button>
+  </div>
+</div>
+<!-- 여러 문서 골라 한 번에 저장·공유 -->
+<div id="docPick" class="act">
+  <div class="act-card">
+    <div class="act-sum"><b>문서 종류별 저장</b><span>Lưu theo loại tài liệu · chọn rồi Lưu / Chia sẻ</span></div>
+    <label class="dp-row"><input type="checkbox" value="xlsx" checked><span><b>엑셀 샘플의뢰서</b><small>.xlsx · Excel</small></span></label>
+    <label class="dp-row"><input type="checkbox" value="png" checked><span><b>이미지</b><small>.png · Ảnh</small></span></label>
+    <label class="dp-row"><input type="checkbox" value="pdf"><span><b>PDF</b><small>.pdf · A4</small></span></label>
+    <div class="btns2" style="margin-top:6px">
+      <button class="btn green block" onclick="docPickGo('save')"><svg class="i"><use href="#i-save"/></svg>저장<small>Lưu</small></button>
+      <button class="btn dark block" onclick="docPickGo('share')"><svg class="i"><use href="#i-share"/></svg>공유<small>Chia sẻ</small></button>
+    </div>
+    <button class="btn block act-cancel" onclick="closeOverlay()">취소</button>
   </div>
 </div>
 <div id="viewer">
@@ -2264,8 +2288,9 @@ function openTabMenu() {
   const color = getComputedStyle(document.body).getPropertyValue('--tc') || '#111';
   if (t === 'spec') tmBuild('도장사양서', [{ items: q('#secSpec .btns2 .btn, #secSpec > .btn') }], color);
   else if (t === 'sample') tmBuild('샘플 신청하기', [
+    { cap: '사양서로 시작', items: [vBtn('#i-search', '도장사양서 찾아보기', 'Tìm quy cách → đọc OCR → điền phiếu', () => openSpecSearch('request'))] },
     { cap: '신청서', items: q('#secSample .circles .cbtn') },
-    { cap: '출력', items: q('.bottombar .btn') },
+    { cap: '출력', items: [...q('.bottombar .btn'), vBtn('#i-share', '문서 종류별 저장', 'Lưu theo loại tài liệu (Excel · Ảnh · PDF)', openDocPick)] },
     { cap: '추가 샘플 · 잔여 도료', items: q('#secExtra .btns2 .btn, #secExtra .ca-link, #secSample > .ca-link') },
   ], color);
   else if (t === 'test') tmBuild('테스트 기록', [{ items: q('#secTest .btns2 .btn') }], color);
@@ -2925,6 +2950,57 @@ async function exportDo(action) {
   } else { blob = exportJob.png; fname = exportJob.pngName; }
   rememberNames(exportJob.names);
   await deliverFile(blob, fname, action);
+}
+
+/* ================== 여러 문서 골라 한 번에 저장 · 공유 ================== */
+function openDocPick() {
+  if (!Object.keys(getCalculatedData()).length) { toast('제품을 먼저 입력하세요.'); return; }
+  showOverlay('docPick');
+}
+async function docPickGo(action) {
+  const kinds = [...document.querySelectorAll('#docPick input:checked')].map(x => x.value);
+  if (!kinds.length) { toast('문서를 하나 이상 고르세요'); return; }
+  closeOverlay();
+  toast('문서 만드는 중…', 1500);
+  try {
+    const files = [];
+    const x = await buildExcelBlob(); if (!x) return;
+    const base = x.fname.replace(/\.xlsx$/, '');
+    if (kinds.includes('xlsx')) files.push({ blob: x.blob, name: x.fname });
+    if (kinds.includes('png') || kinds.includes('pdf')) {
+      const made = await makeReportPng(); if (!made) return;
+      if (kinds.includes('png')) files.push({ blob: made.blob, name: base + '.png' });
+      if (kinds.includes('pdf')) {
+        const img = await loadImg(made.blob), c = mkCanvas(img.width, img.height), g = ctx2d(c);
+        g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0);
+        const jb = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+        files.push({ blob: makePdf([{ w: c.width, h: c.height, jpg: new Uint8Array(await jb.arrayBuffer()) }]), name: base + '.pdf' });
+      }
+      rememberNames(made.r.rows.map(r => r.name));
+    }
+    await deliverMany(files, action);
+  } catch (e) { console.error(e); toast('문서를 만들지 못했습니다: ' + e.message, 4000); }
+}
+async function deliverMany(files, action) {
+  if (files.length === 1) return deliverFile(files[0].blob, files[0].name, action);
+  const AB = window.AndroidBridge;
+  const b64 = blob => new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(blob); });
+  if (AB && typeof AB.saveBase64 === 'function') {
+    if (action === 'share' && typeof AB.shareMany === 'function') {
+      const arr = []; for (const f of files) arr.push({ b64: await b64(f.blob), name: f.name, mime: f.blob.type || '' });
+      AB.shareMany(JSON.stringify(arr)); return;
+    }
+    for (const f of files) AB.saveBase64(await b64(f.blob), f.name, f.blob.type);
+    toast(`${files.length}개 문서를 저장했습니다 (다운로드/JK_GLOBAL)`, 3000); return;
+  }
+  if (action === 'share') {
+    try {
+      const fs = files.map(f => new File([f.blob], f.name, { type: f.blob.type }));
+      if (navigator.canShare && navigator.canShare({ files: fs })) { await navigator.share({ files: fs, title: files[0].name }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    toast('이 브라우저는 여러 파일 공유를 지원하지 않아 파일로 저장합니다.');
+  }
+  for (const f of files) { saveAs(f.blob, f.name); await new Promise(r => setTimeout(r, 600)); }
 }
 
 /* ================== 이미지(PNG) 출력: 엑셀과 같은 모양의 표를 그림으로 ================== */
@@ -4646,8 +4722,14 @@ function fillFormFromSpec(r) {
   formSpecId = r.id;
   $('specFab').style.display = 'flex';
   recalcAll && recalcAll();
-  toast('사양서 내용으로 신청서를 채웠습니다.\n주제 기준 KG를 정하고 미리보기를 확인하세요.', 3200);
-  setTimeout(() => $('modelName').closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+  toast('사양서 내용으로 신청서를 채웠습니다.\n① 샘플 요청 사유 ② 주제 기준 KG ③ 미리보기 순서로 진행하세요.', 3800);
+  setTimeout(() => {
+    const pg = $('progress');
+    pg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    pg.classList.add('need-blink'); $('baseQty').classList.add('need-blink');
+    pg.addEventListener('input', () => pg.classList.remove('need-blink'), { once: true });
+    $('baseQty').addEventListener('input', () => $('baseQty').classList.remove('need-blink'), { once: true });
+  }, 150);
   return true;
 }
 function regFromOcr() {
@@ -4730,7 +4812,13 @@ async function refreshSpecSection() {
 
 /* ---------- 찾기 ---------- */
 const ss = { customer: '', model: '', item: '', color: '', date: '', asc: false, calY: 0, calM: 0 };
-async function openSpecSearch() {
+function ssPick(id) {
+  if (ssMode === 'request') { closeAllOverlays(); requestFromSpec(id); }
+  else openSpecView(id);
+}
+let ssMode = '';          // 'request' = 샘플 신청하기에서 열었을 때: 사양서를 누르면 바로 OCR → 도료 신청 확인
+async function openSpecSearch(mode) {
+  ssMode = mode === 'request' ? 'request' : '';
   await specLoadAll();
   if (!specCache.length) { toast('아직 보관한 도장사양서가 없습니다.\n위의 [촬영해서 등록]으로 먼저 등록하세요.'); return; }
   const latest = specCache.map(r => r.date).filter(Boolean).sort().pop() || todayStr();
@@ -4789,7 +4877,7 @@ function renderSpecSearch() {
   const list = ssFiltered().filter(r => !ss.date || r.date === ss.date)
     .sort((a, b) => { const c = (a.date + a.createdAt).localeCompare(b.date + b.createdAt); return ss.asc ? c : -c; });
   $('ssCount').textContent = list.length + '/' + specCache.length;
-  $('ssList').innerHTML = list.length ? list.map(r => `<div class="ss-item" data-id="${esc(r.id)}" onclick="openSpecView(this.dataset.id)">
+  $('ssList').innerHTML = list.length ? list.map(r => `<div class="ss-item" data-id="${esc(r.id)}" onclick="ssPick(this.dataset.id)">
       <img src="${r.thumb}" alt="">
       <div style="min-width:0"><b>${esc(r.customer || '-')}</b><span>${esc([r.model, r.item, r.color].filter(Boolean).join(' · ') || '-')}</span><em>${esc((r.date || '').replace(/-/g, '.'))}</em>${byTag(r)}</div>
       <div class="acts">
