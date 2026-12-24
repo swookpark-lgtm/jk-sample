@@ -571,6 +571,9 @@
   .te-3 input { padding: 10px 8px; font-size: .92rem; }
   .te-memo { display: block; width: 100%; min-height: 60px; resize: vertical; border: 1.5px solid transparent; border-radius: 12px; background: var(--field); padding: 10px 12px; font-size: .95rem; font-family: inherit; }
   .te-memo:focus { outline: none; border-color: var(--ink); background: #fff; }
+  /* 비고: 내용만큼 아래로 늘어나다가(최대 약 9줄) 그 이상은 옆 스크롤바 */
+  .te-memo { min-height: 84px; max-height: 230px; overflow-y: auto; resize: none; line-height: 1.45; scrollbar-width: thin; scrollbar-color: #b0b0b8 transparent; }
+  .te-memo::-webkit-scrollbar { width: 6px; } .te-memo::-webkit-scrollbar-thumb { background: #b0b0b8; border-radius: 3px; }
   .te-sum { margin: 12px 4px 8px; font-size: .85rem; font-weight: 700; color: #55555a; }
   .te-sum b { color: var(--accent); }
   .te-layer { background: #fff; border-radius: 20px; padding: 12px; margin-bottom: 12px; box-shadow: var(--shadow); border-left: 5px solid #cfcfd4; }
@@ -970,7 +973,13 @@
   section[data-grp="spec"] .btn.green { background: var(--c-spec-l); color: var(--c-spec); }
   .sheet, .sheet-head { background: #F2F2F7; }
   .qk { background: #fff; border: none; }
-  .appbar .date { background: #fff; }
+  /* 오늘 날짜: 깔끔한 흰색 알약 모양 (iOS) */
+  .appbar .date { background: #fff !important; color: #1c1c1e !important; font-weight: 700 !important; font-size: .86rem !important;
+    padding: 7px 14px !important; border-radius: 999px !important; line-height: 1.2; letter-spacing: 0 !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .appbar .app-ver { margin: 2px 0 0; font-size: .7rem; font-style: normal; color: var(--muted); letter-spacing: .2px; }
+  .appbar .app-ver b { font-weight: 700; color: #3a3a3c; }
+  .appbar .date::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #FF3B30; flex: none; }
   #syncBtn { background: #fff; }
   .home .ios-group, .tm-group { background: #fff !important; }
   .ios-row + .ios-row, .tm-row + .tm-row { border-top: none !important; box-shadow: inset 62px 0 0 #fff, inset 0 1px 0 #D8D8DC; }
@@ -1004,7 +1013,14 @@
     .nb-back { left: 10px !important; top: 8px !important; width: 36px; height: 36px; border-radius: 50% !important; background: #fff !important; color: #000 !important; font-size: 1.5rem !important; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: flex; align-items: center; justify-content: center; padding: 0 2px 3px 0 !important; }
     .nb-menu { display: flex; position: absolute; right: 8px; top: 4px; width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--tc); color: #fff; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
     .sf-menu, .vmenu { display: flex; width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--gc, #000); color: #fff; align-items: center; justify-content: center; margin-right: 8px; flex: none; }
-    .sheet-head { gap: 6px; } .sheet-head .hl { flex: 1; min-width: 0; }
+    .sheet-head { gap: 6px; } .sheet-head .hl { flex: 1; min-width: 0; gap: 10px; }
+    .sheet-head .hl > div { min-width: 0; flex: 1; }
+    .sheet-head .hl .tile { width: 38px; height: 38px; flex: none; }
+    .sheet-head b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1.02rem; line-height: 1.25; }
+    .sheet-head b .vi { display: block; margin: 0; font-size: .66em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+    .sheet-head .hl > div > span:not(.lib-cnt) { font-size: .68rem; }
+    .sheet-head .hl > div > span:not(.lib-cnt) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+    .sheet-head > div:last-child { flex: none; align-items: center; }
     #viewer .vmenu { background: var(--c-spec); }
     #viewer .vbar { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; }
     #viewer .vbar, #viewer.specfile .vbar { flex-wrap: nowrap !important; }
@@ -1055,6 +1071,7 @@
     <div class="eyebrow">JK GLOBAL</div>
     <h1>JK개발기록</h1>
     <p>Nhật ký phát triển JK</p>
+    <p class="app-ver">버전 <b id="appVer">v8.6</b> · Phiên bản</p>
   </div>
   <div class="ab-right"><button id="syncBtn" data-state="off" onclick="openSync()" aria-label="서버 동기화"><span class="sy-lbl">서버 동기화</span><svg class="i"><use href="#i-cloud"/></svg><i></i></button><div class="date" id="todayChip"></div><span class="fs-ctl pc-only"><button onclick="fsStep(-1)" aria-label="글자 작게">가−</button><button onclick="fsStep(1)" aria-label="글자 크게">가＋</button></span></div>
 </header>
@@ -1118,8 +1135,8 @@
   <!-- 2. 샘플 신청하기 (저장 / 불러오기) -->
   <section data-grp="sample" class="card" id="secSample">
     <h2><span class="tile g"><svg class="i"><use href="#i-folder"/></svg></span><span class="ttl">샘플 신청하기<span class="vn">Đặt mẫu sơn · 저장 / 불러오기</span></span></h2>
-    <div class="recent-head"><span>최근 저장</span><button onclick="openLibrary()">전체 보기 <svg class="i"><use href="#i-chev"/></svg></button></div>
-    <div class="recent" id="recentRow"></div>
+    <div class="recent-head" style="display:none"><span>최근 저장</span><button onclick="openLibrary()">전체 보기 <svg class="i"><use href="#i-chev"/></svg></button></div>
+    <div class="recent" id="recentRow" style="display:none"></div>
     <div class="circles">
       <button class="cbtn" onclick="saveCurrent()"><span class="circ c-save"><svg class="i"><use href="#i-save"/></svg></span><b>저장</b><em>Lưu</em><small>지금 입력한 내용을 폰에 보관</small></button>
       <button class="cbtn" onclick="openLibrary()"><span class="circ c-load"><svg class="i"><use href="#i-open"/></svg></span><b>불러오기</b><em>Mở</em><small>보관함에서 골라 열기</small></button>
@@ -1438,7 +1455,7 @@
         <div><label class="f">목적 (PURPOSE)</label><input type="text" id="tePurpose" placeholder="예: 신뢰성 테스트"></div>
       </div>
       <label class="f">비고 <span class="vn" style="display:inline">엑셀 비고란에 그대로 들어갑니다</span></label>
-      <textarea id="teMemo" class="te-memo" rows="2" placeholder="예: CHAMBER DRY - 80℃ x 4H / 부착 OK"></textarea>
+      <textarea id="teMemo" class="te-memo" rows="3" oninput="memoGrow(this)" placeholder="예: CHAMBER DRY - 80℃ x 4H / 부착 OK"></textarea>
       <label class="f">사진 <span class="vn" style="display:inline">눌러서 크게 보기</span></label>
       <div class="te-photos" id="tePhotos"></div>
       <input type="file" id="tePhotoIn" accept="image/*" multiple hidden onchange="tePhotoAdd(this.files)">
@@ -2550,6 +2567,13 @@ function onLayerChange(sel) {
 function scrollLast() {
   const cards = document.querySelectorAll('.pcard');
   if (cards.length) cards[cards.length - 1].scrollIntoView({behavior:'smooth', block:'center'});
+}
+function memoGrow(t) {
+  if (!t) return;
+  t.style.height = 'auto';
+  const max = 230;
+  t.style.height = Math.min(Math.max(t.scrollHeight + 2, 84), max) + 'px';
+  t.style.overflowY = t.scrollHeight > max ? 'auto' : 'hidden';
 }
 function getBase() { return parseFloat($('baseQty').value) || 0; }
 function stepBase(d) {
@@ -4939,6 +4963,7 @@ async function openTestEditor(t, title) {
   $('teDate').value = t.testDate || ''; $('teSpecDate').value = t.specDate || '';
   $('teCustomer').value = t.customer || ''; $('teModel').value = t.model || ''; $('teColor').value = t.color || '';
   $('teMemo').value = t.memo || '';
+  setTimeout(() => memoGrow($('teMemo')), 30);
   teRenderPhotos();
   $('teItem').value = t.item || ''; $('tePurpose').value = t.purpose || '';
   renderTeLayers();
