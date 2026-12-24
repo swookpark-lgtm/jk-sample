@@ -1077,6 +1077,19 @@
   .brief-btn { margin-top: 10px; background: var(--c-sample, #FF9500) !important; color: #fff !important; min-height: 52px; font-weight: 800; }
   /* ===== 간결하게 보기 ===== */
   #briefSheet { z-index: 158; }
+  #tbSheet { z-index: 140; }
+  #tbSheet .brief-card { top: 0; bottom: 0; max-height: none; height: 100%; border-radius: 0; display: flex; flex-direction: column; padding: calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)); font-size: var(--bf, 1rem); }
+  .tb-dft { display: inline-block; background: #FFE5E3; color: #D70015; border-radius: 999px; font-size: .68em; font-weight: 800; padding: .12em .6em; margin-bottom: .15em; }
+  .tb-res { margin-top: .5em; background: #E8F1FF; border-radius: 12px; padding: .55em .7em; border-left: 4px solid #007AFF; }
+  .tb-res small { display: block; font-size: .62em; font-weight: 700; color: #0060DF; margin-bottom: .15em; }
+  .tb-res div { font-size: .8em; white-space: pre-wrap; line-height: 1.4; }
+  .tb-pics { display: flex; gap: .4em; margin-top: .45em; overflow-x: auto; }
+  .tb-pics img { height: 4.2em; border-radius: 8px; flex: none; }
+  /* 테스트 기록 간결 보기: 굵은 글씨 없이 모두 가는 글씨(Light) */
+  #tbSheet .bf-top b, #tbSheet .bf-top small, #tbSheet .bf-row, #tbSheet .bf-row span, #tbSheet .tb-dft, #tbSheet .tb-res small, #tbSheet .tb-res div,
+  #tbSheet .bf-chip, #tbSheet .bf-chip span, #tbSheet .btn, #tbSheet .btn small, #tbSheet .note { font-weight: 300 !important; }
+  .tb-use { background: #FFCC00 !important; color: #1c1c1e !important; }
+  .tb-edit { background: #FF9500 !important; color: #fff !important; }
   #briefSheet .brief-card { top: 0; bottom: 0; max-height: none; height: 100%; border-radius: 0; display: flex; flex-direction: column; padding: calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)); font-size: var(--bf, 1rem); }
   .bf-top { background: var(--field); border-radius: 14px; padding: .6em .8em; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .25em .6em; }
   .bf-top div { min-width: 0; } .bf-top small { display: block; font-size: .62em; color: var(--muted); font-weight: 600; }
@@ -1135,7 +1148,7 @@
     <div class="eyebrow">JK GLOBAL</div>
     <h1>JK개발기록</h1>
     <p>Nhật ký phát triển JK</p>
-    <p class="app-ver">버전 <b id="appVer">v9.5</b> · Phiên bản</p>
+    <p class="app-ver">버전 <b id="appVer">v9.7</b> · Phiên bản</p>
   </div>
   <div class="ab-right"><button id="syncBtn" data-state="off" onclick="openSync()" aria-label="서버 동기화"><span class="sy-lbl">서버 동기화</span><svg class="i"><use href="#i-cloud"/></svg><i></i></button><div class="date" id="todayChip"></div><span class="fs-ctl pc-only"><button onclick="fsStep(-1)" aria-label="글자 작게">가−</button><button onclick="fsStep(1)" aria-label="글자 크게">가＋</button></span></div>
 </header>
@@ -1174,6 +1187,16 @@
 <div class="navbar"><button class="nb-back" onclick="goHome()" aria-label="처음으로">‹</button><b id="nbTitle"></b><button class="nb-menu" onclick="openTabMenu()" aria-label="메뉴"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
 <!-- 휴대폰: 아래 둥근 메뉴 버튼 → 위로 올라오는 메뉴 -->
 <button id="tabFab" onclick="openTabMenu()"><span class="tf-ic">︿</span>메뉴</button>
+<div id="tbSheet" class="act">
+  <div class="act-card brief-card tb-card">
+    <div class="bf-top" id="tbTop"></div>
+    <div class="bf-body" id="tbBody"></div>
+    <div class="bf-btns">
+      <button class="btn block tb-use" onclick="tbUse()">이 문서 사용<small>Dùng tài liệu này</small></button>
+      <button class="btn block tb-edit" onclick="tbEdit()">수정<small>Sửa</small></button>
+    </div>
+  </div>
+</div>
 <div id="briefSheet" class="act">
   <div class="act-card brief-card">
     <div class="bf-top" id="bfTop"></div>
@@ -1596,7 +1619,7 @@
     <button class="vclose2" onclick="closeOverlay()" aria-label="닫기">✕</button>
   </div>
   <div class="lib-body">
-    <div class="lib-search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="tlQ" placeholder="메모 · 도료명 · 날짜(12.19)" oninput="renderTestList()"></div>
+    <div class="lib-search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="tlQ" placeholder="예: 모베이스 A38 블랙 12월 14일" oninput="renderTestList()"></div>
     <div class="ss-filters" style="margin-top:10px">
       <label><span>고객</span><select id="tlCustomer" onchange="tlChange('customer')"></select></label>
       <label><span>모델</span><select id="tlModel" onchange="tlChange('model')"></select></label>
@@ -6784,7 +6807,58 @@ async function refreshTestSection() {
 async function openTestById(id) {
   if (!testCache.length) await testLoadAll();
   const t = testCache.find(x => x.id === id); if (!t) { toast('기록을 찾을 수 없습니다.'); return; }
-  openTestEditor(JSON.parse(JSON.stringify(t)), '테스트 기록');
+  openTestBrief(JSON.parse(JSON.stringify(t)));
+}
+/* ===== 테스트 기록 간결 보기: 도막 두께(빨강) · 테스트 결과(파랑) · [이 문서 사용] · [수정] ===== */
+let tbCur = null;
+function openTestBrief(t) {
+  tbCur = t;
+  const d = x => x ? String(x).replace(/-/g, '.') : '-';
+  $('tbTop').innerHTML = [
+    ['고객', normCust(t.customer)], ['모델', t.model], ['컬러', t.color],
+    ['테스트 날짜', d(t.testDate)], ['부위', t.item], ['목적', t.purpose]
+  ].map(([k, v]) => `<div><small>${k}</small><b>${esc(v || '-')}</b></div>`).join('');
+  const items = (t.items || []).filter(i => !i.removed && i.name);
+  const Ls = LAYERS.filter(L => items.some(i => i.layer === L));
+  let html = Ls.map(L => {
+    const c = (t.layers || {})[L] || {};
+    const rows = items.filter(i => i.layer === L);
+    return `<div class="bf-ly"><span class="bf-chip" style="background:${LY_COLOR[L] || '#8e8e93'}">${[...L].map(ch => `<span>${esc(ch)}</span>`).join('')}</span><div class="bf-rows">
+      ${c.dft ? `<div><span class="tb-dft">도막 두께 ${esc(c.dft)}㎛</span></div>` : ''}
+      ${rows.map(r => `<div class="bf-row" style="grid-template-columns:4.4em 1fr 2.6em"><span class="t">${esc(r.type)}</span><span class="n">${esc(r.name)}</span><span class="r">${esc(r.ratio)}</span></div>`).join('')}</div></div>`;
+  }).join('');
+  if (!Ls.length) html = '<p class="note">도료 내용이 없습니다.</p>';
+  const memo = fixText(t.memo || '').trim();
+  html += `<div class="tb-res"><small>테스트 결과 · Kết quả thử nghiệm</small><div>${esc(memo || '(기록된 결과가 없습니다)')}</div>
+    ${(t.photos || []).length ? `<div class="tb-pics">${t.photos.map((u, i) => `<img src="${u}" onclick="tbPhoto(${i})" alt="">`).join('')}</div>` : ''}</div>`;
+  $('tbBody').innerHTML = html;
+  showOverlay('tbSheet');
+  fitBox(document.querySelector('#tbSheet .brief-card'), $('tbBody'));
+}
+function fitBox(card, body) {
+  let f = 1.05; card.style.setProperty('--bf', f + 'rem');
+  requestAnimationFrame(() => {
+    for (let k = 0; k < 30 && body.scrollHeight > body.clientHeight + 1 && f > 0.62; k++) { f -= 0.025; card.style.setProperty('--bf', f.toFixed(3) + 'rem'); }
+    body.style.overflowY = body.scrollHeight > body.clientHeight + 1 ? 'auto' : 'hidden';
+  });
+}
+function tbPhoto(i) { $('viewer').style.zIndex = 150; openViewer(tbCur.photos[i], 'spec'); }
+function tbEdit() { const t = tbCur; closeOverlay(); setTimeout(() => openTestEditor(JSON.parse(JSON.stringify(t)), '테스트 기록'), 60); }
+function tbUse() {
+  const t = tbCur, items = (t.items || []).filter(it => !it.removed && it.name);
+  if (!items.length) { toast('적용할 도료가 없습니다.'); return; }
+  if (!confirm('샘플 신청서의 제품 목록을 이 테스트 내용으로 바꿀까요?\n(고객·모델·컬러·부위도 함께 바뀝니다)')) return;
+  $('delivery').value = normCust(t.customer) || ''; $('modelName').value = t.model || ''; $('colorCode').value = t.color || '';
+  if (t.item) $('item').value = t.item;
+  titleTouched = false; autoTitle();
+  pkgOverride = {}; pvExcluded = new Set();
+  $('productBody').innerHTML = '';
+  items.forEach(it => addRow({ layer: it.layer, type: it.type, name: it.name, ratio: it.ratio }));
+  recalcAll();
+  closeAllOverlays();
+  setTab('sample');
+  setTimeout(() => { window.scrollTo({ top: 0 }); const pg = $('progress'); pg.scrollIntoView({ block: 'center' }); pg.classList.add('need-blink'); pg.addEventListener('input', () => pg.classList.remove('need-blink'), { once: true }); }, 150);
+  toast('이 테스트 내용을 샘플 신청서에 적용했습니다.\n샘플 요청 사유를 적고 진행하세요.', 3200);
 }
 const tl = { customer: '', model: '', color: '', asc: false };
 let tlCurrent = [];
@@ -6809,12 +6883,19 @@ function renderTestList() {
   fillSelect('tlModel', uniq(tlFiltered('model').map(r => r.model)), tl.model);
   fillSelect('tlColor', uniq(tlFiltered('color').map(r => r.color)), tl.color);
   $('tlSort').querySelector('span').textContent = tl.asc ? '오래된순' : '최신순';
-  const q = normQuery($('tlQ').value.trim()).toUpperCase().replace(/\s+/g, '');
+  // 검색어를 띄어쓰기로 나눠 모두 들어 있는 기록만 (예: "모베이스 A38 블랙 12월 14일")
+  const raw = $('tlQ').value.trim();
+  const dq = [];          // 날짜 검색어 (12월 14일 / 12.14 / 12/14 / 1214)
+  const rest = raw.replace(/(\d{1,2})\s*월\s*(\d{1,2})\s*일?/g, (m, a, b) => { dq.push(String(a).padStart(2, '0') + String(b).padStart(2, '0')); return ' '; })
+    .replace(/\b(\d{1,2})[./](\d{1,2})\b/g, (m, a, b) => { dq.push(String(a).padStart(2, '0') + String(b).padStart(2, '0')); return ' '; });
+  const toks = rest.split(/\s+/).filter(Boolean).map(w => (CUST_MAP[w.replace(/\s/g, '').toUpperCase()] || KCOLOR[w] || normQuery(w)).toUpperCase().replace(/\s+/g, ''));
   const list = tlFiltered().filter(t => {
-    if (!q) return true;
-    const d = t.testDate || '';
-    const hay = [t.memo, t.customer, t.model, t.color, d, d.replace(/-/g, ''), d.slice(5).replace('-', '.'), d.slice(5).replace('-', ''), ...t.items.map(i => i.name + '|' + i.specName)].join('|').toUpperCase().replace(/\s+/g, '');
-    return hay.includes(q);
+    if (!toks.length && !dq.length) return true;
+    const d = t.testDate || '', md = d.slice(5).replace('-', '');
+    if (dq.length && !dq.every(x => md === x || d.replace(/-/g, '').endsWith(x))) return false;
+    const col = caGet(t.customer, t.model, t.color) || t.color || '';
+    const hay = [t.memo, t.customer, normCust(t.customer), t.model, t.color, col, KNAME[col] || '', KNAME[t.color] || '', t.item, t.purpose, d, d.replace(/-/g, ''), d.slice(5).replace('-', '.'), md, ...(t.items || []).map(i => i.name + '|' + (i.specName || ''))].join('|').toUpperCase().replace(/\s+/g, '');
+    return toks.every(q => hay.includes(q));
   }).sort((a, b) => { const c = ((a.testDate || '') + a.createdAt).localeCompare((b.testDate || '') + b.createdAt); return tl.asc ? c : -c; });
   $('tlCount').textContent = list.length + '/' + testCache.length;
   tlCurrent = list;
