@@ -2557,10 +2557,13 @@ function getCalculatedData(includeExcluded) {
 }
 function isHardenerName(name, type) { return type === 'HARDENER' || /SH-400|SH-600|HARDEN/i.test(name); }
 function unitOf(name, type) { return isHardenerName(name, type) ? 3 : 15; }
+/* 주문 KG: 주제·신나는 계산 KG를 1KG 단위로 올림 (예: 기준 7KG → 7KG, 16.8KG → 17KG)
+   경화제만 3KG 통 단위로 올림. (예전에는 주제·신나도 15KG 통 단위로 올려서 7KG를 넣어도 15KG가 나왔음) */
 function getPackage(name, qty, type) {
-  const unit = unitOf(name, type);
-  return Math.ceil(qty / unit - 1e-9) * unit || unit;
+  if (isHardenerName(name, type)) return Math.ceil(qty / 3 - 1e-9) * 3 || 3;
+  return Math.max(1, Math.ceil(qty - 1e-9));
 }
+const cansOf = (name, type, kg) => kg > 0 ? Math.ceil(kg / unitOf(name, type) - 1e-9) : 0;
 
 /* 미리보기에서 사람이 고친 수량 (제품명 → KG). 엑셀·이미지 출력에도 그대로 반영 */
 let pkgOverride = {};
@@ -2677,13 +2680,12 @@ function snack(msg, label, fn) {
   clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('on'), 5000);
 }
 function pvCans(name, s, kg) {
-  const c = kg / unitOf(name, s.type);
-  return Number.isInteger(c) ? c : c.toFixed(1);
+  return cansOf(name, s.type, kg);
 }
 function pvTotals() {
   const sumMap = getCalculatedData();
   let kg = 0, cans = 0;
-  pvNames.forEach(n => { if (!sumMap[n]) return; const v = finalKg(n, sumMap[n]); kg += v; cans += v / unitOf(n, sumMap[n].type); });
+  pvNames.forEach(n => { if (!sumMap[n]) return; const v = finalKg(n, sumMap[n]); kg += v; cans += cansOf(n, sumMap[n].type, v); });
   if ($('pvTotalKg')) { $('pvTotalKg').textContent = fmtKg(kg); $('pvTotalCans').textContent = Number.isInteger(cans) ? cans : cans.toFixed(1); }
 }
 function pvSet(i, val) {
@@ -5905,7 +5907,7 @@ function xsResult() {
       <div>${fmtKg(r.need)}</div><div>${r.have ? fmtKg(r.have) : '-'}</div><div><b>${r.order}</b></div></div>`).join('')}
     <div class="xs-tr total"><div>신청 합계</div><div></div><div></div><div><b>${fmtKg(tot)}</b></div></div></div>
     ${left.length ? `<div class="xs-left"><b>남는 도료 (이번에 안 씀)</b>${left.map(s => `<span>${esc(s.name)} ${fmtKg(+s.kg)}KG</span>`).join('')}</div>` : ''}
-    <p class="ti-note">필요 = 컬러별 주제 KG × 배합비 합계 · 신청 = (필요 − 잔량)을 통 단위(15·3KG)로 올림. 잔량이 충분하면 0.</p>`;
+    <p class="ti-note">필요 = 컬러별 주제 KG × 배합비 합계 · 신청 = (필요 − 잔량)을 1KG 단위(경화제 3KG)로 올림. 잔량이 충분하면 0.</p>`;
   $('xsGo').disabled = !rows.some(r => r.order > 0);
   $('xsGo').innerHTML = `<svg class="i"><use href="#i-calc"/></svg>신청서로 만들기 (${rows.filter(r => r.order).length}종 · ${fmtKg(tot)}KG)`;
 }
@@ -6388,7 +6390,7 @@ function updateStats() {
     if (!$('stItems')) return;
     const m = getCalculatedData(), names = Object.keys(m);
     let kg = 0, cans = 0;
-    names.forEach(n => { const v = finalKg(n, m[n]); kg += v; cans += v / unitOf(n, m[n].type); });
+    names.forEach(n => { const v = finalKg(n, m[n]); kg += v; cans += cansOf(n, m[n].type, v); });
     const layers = new Set(readProducts().map(p => p.layer).filter(Boolean));
     const edited = Object.keys(pkgOverride).filter(n => m[n] && pkgOverride[n] !== getPackage(n, m[n].qty, m[n].type)).length;
     $('stItems').innerHTML = names.length + '<small>종</small>';
