@@ -83,6 +83,9 @@
   .dp-row input { width: 22px; height: 22px; accent-color: var(--purple, #AF52DE); }
   .dp-row b { display: block; font-size: .95rem; } .dp-row small { display: block; font-size: .72rem; color: var(--muted); }
   #docPick { z-index: 165; }
+  .autowx { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px; padding: 10px 12px; margin-top: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .autowx input { width: 22px; height: 22px; accent-color: #34C759; flex: none; }
+  .autowx b { display: block; font-size: .82rem; font-weight: 700; } .autowx small { display: block; font-size: .66rem; color: var(--muted); line-height: 1.3; }
   .vn { font-size: .72rem; color: var(--muted); font-weight: 400; font-style: italic; }
   .vi { display: block; font-size: .68em; font-weight: 500; font-style: italic; opacity: .72; line-height: 1.25; margin-top: 1px; letter-spacing: 0; }
   .btn { flex-wrap: wrap; } .btn > .vi { flex-basis: 100%; text-align: center; margin-top: 0; }
@@ -1049,6 +1052,12 @@
     #viewer .vbar #vHint { flex: 1; min-width: 0; }
     body:not([data-tab="home"]) main { padding-bottom: 30px; }
     .sheet .sheet-body { padding-bottom: 30px !important; }
+    /* 아래 버튼줄을 ≡ 메뉴로 옮겼으니, 내용이 화면 끝까지 보이게 */
+    .sheet .sheet-body { bottom: 0 !important; padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important; }
+    /* 테스트 기록 찾기: 엑셀 가져오기·내보내기 버튼 글자 작게 */
+    .tl-xbtns .btn { background: #fff !important; box-shadow: 0 1px 3px rgba(0,0,0,.08); border-radius: 999px !important; min-height: 44px !important; font-size: .8rem !important; font-weight: 700; padding: 6px 8px; gap: 6px; line-height: 1.2; }
+    .tl-xbtns .btn .i { width: 16px; height: 16px; flex: none; }
+    .tl-xbtns .btn .vi { font-size: .62rem; }
     #viewer .vbtns { bottom: calc(20px + env(safe-area-inset-bottom)) !important; }
   }
 
@@ -1126,7 +1135,7 @@
     <div class="eyebrow">JK GLOBAL</div>
     <h1>JK개발기록</h1>
     <p>Nhật ký phát triển JK</p>
-    <p class="app-ver">버전 <b id="appVer">v9.3</b> · Phiên bản</p>
+    <p class="app-ver">버전 <b id="appVer">v9.5</b> · Phiên bản</p>
   </div>
   <div class="ab-right"><button id="syncBtn" data-state="off" onclick="openSync()" aria-label="서버 동기화"><span class="sy-lbl">서버 동기화</span><svg class="i"><use href="#i-cloud"/></svg><i></i></button><div class="date" id="todayChip"></div><span class="fs-ctl pc-only"><button onclick="fsStep(-1)" aria-label="글자 작게">가−</button><button onclick="fsStep(1)" aria-label="글자 크게">가＋</button></span></div>
 </header>
@@ -1593,10 +1602,11 @@
       <label><span>모델</span><select id="tlModel" onchange="tlChange('model')"></select></label>
       <label><span>컬러</span><select id="tlColor" onchange="tlChange('color')"></select></label>
     </div>
-    <div class="btns2" style="margin-top:10px">
+    <div class="btns2 tl-xbtns" style="margin-top:10px">
       <button class="btn light block" style="min-height:48px" onclick="$('tiIn').click()"><svg class="i"><use href="#i-open"/></svg><span>업무진행 엑셀 가져오기</span></button>
       <button class="btn light block" style="min-height:48px" onclick="exportWorkXlsx()"><svg class="i"><use href="#i-share"/></svg><span>업무진행 엑셀로 내보내기</span></button>
     </div>
+    <label class="autowx"><input type="checkbox" id="autoWx" onchange="autoWxSet(this.checked)"><span><b>테스트 저장할 때 업무진행 엑셀 자동 갱신</b><small>Tự cập nhật Excel tiến độ khi lưu · 같은 이름으로 덮어쓰기 (다운로드/JK_GLOBAL)</small></span></label>
     <button class="btn dark block" id="tlXlsx" style="display:none !important" onclick="exportTestsXlsx(tlCurrent)"><svg class="i"><use href="#i-grid"/></svg><span>고객 제출용 문서 (보이는 기록) · 엑셀·이미지·PDF</span></button>
     <button class="db-wipe-link" onclick="openWipe('tests')"><svg class="i"><use href="#i-trash"/></svg>DB 지우기 (처음부터 다시 만들기)</button>
     <input type="file" id="tiIn" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onchange="tiPick(this.files[0]); this.value=''">
@@ -5219,6 +5229,7 @@ async function saveTest() {
     await specTx('readwrite', st => st.put(JSON.parse(JSON.stringify(te))), 'tests');
     hideOverlay(false);
     await refreshTestSection();
+    autoWorkSync(JSON.parse(JSON.stringify(te)));
     toast((isNew ? '테스트 기록을 저장했습니다' : '테스트 기록을 고쳤습니다') + '\n' + [te.customer, te.model, te.color].filter(Boolean).join(' ') + ' · 변경 ' + teChanges() + '건');
   } catch (e) { if (isNew) te.id = null; toast('저장하지 못했습니다: ' + e.message); }
 }
@@ -6573,6 +6584,29 @@ async function fixStoredTexts() {
    시트 = 컬러, 2열씩(도료명·배합비) = 테스트 1회, A열 제목, 사진은 아래쪽 */
 /* 내보내기 창: 고객·모델을 골라서 내보냄 (파일 이름 앞에 고객_모델) */
 let wxList = [];
+/* 테스트 기록을 저장하면 그 고객·모델의 업무진행 엑셀을 자동으로 다시 만들어
+   같은 이름(예: MOBASE_A38_업무진행.xlsx)으로 덮어쓰기 저장 → 예전에 가져온 엑셀에 새 날짜·내용이 더해진 파일이 됨 */
+const AUTOWX_KEY = 'jk_autowx';
+const autoWxOn = () => { try { return localStorage.getItem(AUTOWX_KEY) !== '0'; } catch (e) { return true; } };
+function autoWxSet(on) { try { localStorage.setItem(AUTOWX_KEY, on ? '1' : '0'); } catch (e) {} toast(on ? '테스트 저장 때 업무진행 엑셀을 자동으로 갱신합니다' : '업무진행 엑셀 자동 갱신을 껐습니다'); }
+async function autoWorkSync(t) {
+  if (!autoWxOn() || !t || !(t.items || []).length) return;
+  try {
+    const c = normCust(t.customer) || '-', m = (t.model || '-').toUpperCase();
+    const list = (await testLoadAll()).filter(x => (x.items || []).length && (normCust(x.customer) || '-') === c && (x.model || '-').toUpperCase() === m);
+    if (!list.length) return;
+    const x = await buildWorkXlsx(list); if (!x) return;
+    const name = `${c}_${m}_업무진행.xlsx`.replace(/[\\/:*?"<>|]/g, '_');
+    const AB = window.AndroidBridge;
+    if (AB && typeof AB.saveBase64 === 'function') {
+      const b64 = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(x.blob); });
+      AB.saveBase64(b64, name, x.blob.type);
+    } else saveAs(x.blob, name);
+    setTimeout(() => toast(`업무진행 엑셀도 갱신했습니다\n${name} · 테스트 ${list.length}건`, 3200), 2600);
+  } catch (e) { console.warn('autoWorkSync', e); }
+}
+function autoWxSync() { const c = $('autoWx'); if (c) c.checked = autoWxOn(); }
+addEventListener('load', autoWxSync);
 async function exportWorkXlsx() {
   wxList = (await testLoadAll()).filter(t => (t.items || []).length);     // 걸러 둔 목록이 아니라 전체 기록에서 고름
   if (!wxList.length) { toast('내보낼 테스트 기록이 없습니다.'); return; }
