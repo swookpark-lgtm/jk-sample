@@ -1101,6 +1101,22 @@
   .tr-search span { flex: none; font-size: .72rem; color: #8e8e93; font-weight: 300; }
   .tr-more { margin-top: 4px; font-weight: 300 !important; }
   .tr-more small { margin-left: 6px; }
+  /* 웹(PC): 테스트 기록 칸에 엑셀 버튼 바로 보이기 (폰은 ≡ 메뉴에) */
+  .tr-xl { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 10px; }
+  .tr-xl button { display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid #e5e5ea; background: #fff; border-radius: 999px; min-height: 42px; padding: 4px 14px; font-size: .82rem; font-weight: 400; color: #1c1c1e; cursor: pointer; }
+  .tr-xl button:hover { background: #EAF8EE; border-color: #34C759; }
+  .tr-xl button .i { width: 18px; height: 18px; flex: none; color: #34C759; }
+  .tr-xl button small { display: inline; margin-left: 6px; font-size: .64rem; color: #8e8e93; font-weight: 300; }
+  @media (max-width: 999px) { .tr-xl { display: none; } }
+  /* 테스트 간결 보기 닫기 버튼 (PC: 뒤로가기 키가 없으므로) · Esc · 바깥 누르기로도 닫힘 */
+  .tb-card { position: relative; }
+  .tb-x { position: absolute; top: 8px; right: 8px; z-index: 3; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(120,120,128,.16); color: #3c3c43; font-size: .95rem; cursor: pointer; padding: 0; }
+  .tb-x:hover { background: rgba(120,120,128,.28); }
+  #tbTop { padding-right: 44px; }
+  .act-card { position: relative; }
+  .act-x { top: 10px; right: 10px; }
+  .act-card:has(> .act-x) > :nth-child(2) { padding-right: 40px; }
+  @media (max-width: 999px) { .act-x { display: none; } }
   /* 섞어 쓰는 도료 */
   .mixbar { grid-column: 1 / -1; margin-top: 4px; padding: 6px 8px; border-radius: 12px; background: rgba(255,255,255,.75); border: 1px dashed #c7c7cc; }
   .mixbar .mx-h { font-size: .68rem; color: #8e8e93; font-weight: 300; margin-bottom: 2px; }
@@ -1181,7 +1197,7 @@
     <div class="eyebrow">JK GLOBAL</div>
     <h1>JK개발기록</h1>
     <p>Nhật ký phát triển JK</p>
-    <p class="app-ver">버전 <b id="appVer">v10.1</b> · Phiên bản</p>
+    <p class="app-ver">버전 <b id="appVer">v10.4</b> · Phiên bản</p>
   </div>
   <div class="ab-right"><button id="syncBtn" data-state="off" onclick="openSync()" aria-label="서버 동기화"><span class="sy-lbl">서버 동기화</span><svg class="i"><use href="#i-cloud"/></svg><i></i></button><div class="date" id="todayChip"></div><span class="fs-ctl pc-only"><button onclick="fsStep(-1)" aria-label="글자 작게">가−</button><button onclick="fsStep(1)" aria-label="글자 크게">가＋</button></span></div>
 </header>
@@ -1220,8 +1236,9 @@
 <div class="navbar"><button class="nb-back" onclick="goHome()" aria-label="처음으로">‹</button><b id="nbTitle"></b><button class="nb-menu" onclick="openTabMenu()" aria-label="메뉴"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
 <!-- 휴대폰: 아래 둥근 메뉴 버튼 → 위로 올라오는 메뉴 -->
 <button id="tabFab" onclick="openTabMenu()"><span class="tf-ic">︿</span>메뉴</button>
-<div id="tbSheet" class="act">
+<div id="tbSheet" class="act" onclick="if(event.target===this)closeOverlay()">
   <div class="act-card brief-card tb-card">
+    <button type="button" class="tb-x" onclick="closeOverlay()" aria-label="닫기" title="닫기 (Esc)">✕</button>
     <div class="bf-top" id="tbTop"></div>
     <div class="bf-body" id="tbBody"></div>
     <div class="bf-btns">
@@ -1343,6 +1360,11 @@
     <div class="btns2">
       <button class="btn dark btn-col" onclick="openTestPick()"><svg class="i"><use href="#i-plus"/></svg>테스트 기록하기<small>Ghi thử nghiệm</small></button>
       <button class="btn light btn-col" onclick="openTestList()"><svg class="i"><use href="#i-search"/></svg>검색하기<small>Tìm bản ghi</small></button>
+    </div>
+    <div class="tr-xl">
+      <button type="button" onclick="$('tiIn').click()"><svg class="i"><use href="#i-open"/></svg><span>업무진행 엑셀 가져오기<small>Nhập Excel tiến độ</small></span></button>
+      <button type="button" onclick="exportWorkXlsx()"><svg class="i"><use href="#i-share"/></svg><span>업무진행 엑셀로 내보내기<small>Xuất Excel tiến độ</small></span></button>
+      <button type="button" onclick="exportTestsXlsx(trCurrent)"><svg class="i"><use href="#i-grid"/></svg><span>고객 제출용 문서 (보이는 기록)<small>Excel · Ảnh · PDF</small></span></button>
     </div>
     <div class="tr-filter">
       <label><small>고객 · Khách hàng</small><select id="trC" onchange="trSet('c',this.value)"></select></label>
@@ -2453,7 +2475,15 @@ function openTabMenu() {
     { cap: '출력', items: [...q('.bottombar .btn'), vBtn('#i-share', '문서 종류별 저장', 'Lưu theo loại tài liệu (Excel · Ảnh · PDF)', openDocPick)] },
     { cap: '추가 샘플 · 잔여 도료', items: q('#secExtra .btns2 .btn, #secExtra .ca-link, #secSample > .ca-link') },
   ], color);
-  else if (t === 'test') tmBuild('테스트 기록', [{ items: q('#secTest .btns2 .btn') }], color);
+  else if (t === 'test') tmBuild('테스트 기록', [
+    { items: q('#secTest .btns2 .btn') },
+    { cap: '엑셀 · Excel', items: [
+      vBtn('#i-open', '업무진행 엑셀 가져오기', 'Nhập Excel tiến độ → thêm vào bản ghi', () => $('tiIn').click()),
+      vBtn('#i-share', '업무진행 엑셀로 내보내기', 'Xuất Excel tiến độ (theo khách hàng · model)', exportWorkXlsx),
+      vBtn('#i-grid', '고객 제출용 문서 (보이는 기록)', 'Tài liệu nộp khách hàng · Excel · Ảnh · PDF', () => exportTestsXlsx(trCurrent)),
+      vBtn('#i-reset', '저장할 때 엑셀 자동 갱신: ' + (autoWxOn() ? '켜짐' : '꺼짐'), 'Tự cập nhật Excel khi lưu · bấm để ' + (autoWxOn() ? 'tắt' : 'bật'), () => { autoWxSet(!autoWxOn()); if ($('autoWx')) $('autoWx').checked = autoWxOn(); }),
+    ] },
+  ], color);
   // 공통: 서버 동기화 · 처음 화면
   const tl = $('tmList'), g = document.createElement('div');
   g.innerHTML = `<div class="tm-cap">설정</div><div class="tm-group"><button class="tm-row" id="tmSync"><span class="tm-ic"><svg class="i"><use href="#i-cloud"/></svg></span><span><b>서버 동기화</b><small>Đồng bộ máy chủ</small></span></button><button class="tm-row" id="tmHome"><span class="tm-ic"><svg class="i"><use href="#i-chev"/></svg></span><span><b>처음 화면으로</b><small>Về màn hình chính</small></span></button></div>`;
@@ -6780,9 +6810,9 @@ async function exportWorkXlsx() {
   wxList = (await testLoadAll()).filter(t => (t.items || []).length);     // 걸러 둔 목록이 아니라 전체 기록에서 고름
   if (!wxList.length) { toast('내보낼 테스트 기록이 없습니다.'); return; }
   const cs = [...new Set(wxList.map(t => normCust(t.customer) || '-'))].sort();
-  const want = (typeof tl !== 'undefined' && tl.customer) || cs[0];
+  const want = (typeof tr !== 'undefined' && tr.c) || (typeof tl !== 'undefined' && tl.customer) || cs[0];
   $('wxC').innerHTML = cs.map(c => `<option ${c === want ? 'selected' : ''}>${esc(c)}</option>`).join('');
-  wxFillModels((typeof tl !== 'undefined' && tl.model) || '');
+  wxFillModels((typeof tr !== 'undefined' && tr.m) || (typeof tl !== 'undefined' && tl.model) || '');
   showOverlay('wxAct');
 }
 function wxFillModels(want) {
@@ -6944,7 +6974,7 @@ function testCard(t) {
       ${t.memo ? `<span>${esc(t.memo)}</span>` : ''}${byTag(t)}</div>
     <svg class="i"><use href="#i-chev"/></svg></div>`;
 }
-let trLimit = 60;
+let trLimit = 60, trCurrent = [];
 const tr = { c: '', m: '', col: '', d: '' };
 function trSet(k, v) { tr[k] = v; trLimit = 60; refreshTestSection(); }
 function trClear() { tr.c = tr.m = tr.col = tr.d = ''; if ($('trQ')) $('trQ').value = ''; trLimit = 60; refreshTestSection(); }
@@ -6972,6 +7002,7 @@ async function refreshTestSection() {
   trFill('trCol', 'col', list, list.filter(t => trPass(t, 'col')).map(t => (t.color || '').toUpperCase()), '컬러', k => KNAME[k] ? k + ' ' + KNAME[k] : k);
   trFill('trD', 'd', list, list.filter(t => trPass(t, 'd')).map(t => t.testDate || ''), '날짜', k => k.replace(/-/g, '.'));
   const hit = testQuery(list.filter(t => trPass(t)), q);
+  trCurrent = hit;
   const any = q.trim() || tr.c || tr.m || tr.col || tr.d;
   $('trCnt').textContent = any ? '찾은 기록 ' + hit.length + ' / ' + list.length + '건' : '전체 ' + list.length + '건';
   $('trReset').style.visibility = any ? 'visible' : 'hidden';
@@ -7107,9 +7138,26 @@ document.addEventListener('input', updateStats);
 document.addEventListener('change', updateStats);
 document.addEventListener('click', () => setTimeout(updateStats, 0));
 
+/* ===== PC: 모든 팝업 창에 오른쪽 위 ✕ 닫기 버튼 + 바깥(어두운 곳) 클릭으로 닫기 (폰은 뒤로가기 키) ===== */
+function addCloseButtons() {
+  document.querySelectorAll('body > .act').forEach(a => {
+    const card = a.querySelector('.act-card'); if (!card) return;
+    const hasX = [...card.querySelectorAll('button')].some(b => /^[✕×]$/.test(b.textContent.trim()));
+    if (!hasX) {
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'tb-x act-x'; x.textContent = '✕'; x.title = '닫기 (Esc)'; x.setAttribute('aria-label', '닫기');
+      x.onclick = () => closeOverlay();
+      card.style.position = card.style.position || 'relative';
+      card.insertBefore(x, card.firstChild);
+    }
+    if (!a.onclick) a.addEventListener('click', e => { if (e.target === a && ovStack[ovStack.length - 1] === a.id) closeOverlay(); });
+  });
+}
+
 /* ================== 시작 ================== */
 if (typeof window !== 'undefined' && document.getElementById('productBody')) {
   renderLayerBases();
+  addCloseButtons();
   refreshSpecSection();
   refreshTestSection();
   defaultProducts.forEach(p => addRow(p));
