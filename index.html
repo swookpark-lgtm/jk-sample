@@ -1109,14 +1109,12 @@
   .tr-xl button small { display: inline; margin-left: 6px; font-size: .64rem; color: #8e8e93; font-weight: 300; }
   @media (max-width: 999px) { .tr-xl { display: none; } }
   /* 테스트 간결 보기 닫기 버튼 (PC: 뒤로가기 키가 없으므로) · Esc · 바깥 누르기로도 닫힘 */
-  .tb-card { position: relative; }
   .tb-x { position: absolute; top: 8px; right: 8px; z-index: 3; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(120,120,128,.16); color: #3c3c43; font-size: .95rem; cursor: pointer; padding: 0; }
   .tb-x:hover { background: rgba(120,120,128,.28); }
   #tbTop { padding-right: 44px; }
-  .act-card { position: relative; }
   .act-x { top: 10px; right: 10px; }
   .act-card:has(> .act-x) > :nth-child(2) { padding-right: 40px; }
-  @media (max-width: 999px) { .act-x { display: none; } }
+  @media (max-width: 999px) { #tbSheet .brief-card, #briefSheet .brief-card { left: 0; right: 0; max-width: none; } .act-x, .tb-x { display: none; } #tbTop { padding-right: 0; } .act-card:has(> .act-x) > :nth-child(2) { padding-right: 0; } }
   /* 섞어 쓰는 도료 */
   .mixbar { grid-column: 1 / -1; margin-top: 4px; padding: 6px 8px; border-radius: 12px; background: rgba(255,255,255,.75); border: 1px dashed #c7c7cc; }
   .mixbar .mx-h { font-size: .68rem; color: #8e8e93; font-weight: 300; margin-bottom: 2px; }
@@ -1197,7 +1195,7 @@
     <div class="eyebrow">JK GLOBAL</div>
     <h1>JK개발기록</h1>
     <p>Nhật ký phát triển JK</p>
-    <p class="app-ver">버전 <b id="appVer">v10.4</b> · Phiên bản</p>
+    <p class="app-ver">버전 <b id="appVer">v10.5</b> · Phiên bản</p>
   </div>
   <div class="ab-right"><button id="syncBtn" data-state="off" onclick="openSync()" aria-label="서버 동기화"><span class="sy-lbl">서버 동기화</span><svg class="i"><use href="#i-cloud"/></svg><i></i></button><div class="date" id="todayChip"></div><span class="fs-ctl pc-only"><button onclick="fsStep(-1)" aria-label="글자 작게">가−</button><button onclick="fsStep(1)" aria-label="글자 크게">가＋</button></span></div>
 </header>
@@ -7147,7 +7145,6 @@ function addCloseButtons() {
       const x = document.createElement('button');
       x.type = 'button'; x.className = 'tb-x act-x'; x.textContent = '✕'; x.title = '닫기 (Esc)'; x.setAttribute('aria-label', '닫기');
       x.onclick = () => closeOverlay();
-      card.style.position = card.style.position || 'relative';
       card.insertBefore(x, card.firstChild);
     }
     if (!a.onclick) a.addEventListener('click', e => { if (e.target === a && ovStack[ovStack.length - 1] === a.id) closeOverlay(); });
