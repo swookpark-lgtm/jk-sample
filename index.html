@@ -1085,9 +1085,42 @@
   .tb-res div { font-size: .8em; white-space: pre-wrap; line-height: 1.4; }
   .tb-pics { display: flex; gap: .4em; margin-top: .45em; overflow-x: auto; }
   .tb-pics img { height: 4.2em; border-radius: 8px; flex: none; }
+  /* 테스트 기록: 전체 목록 + 검색 (고객·모델·컬러·날짜·기타) */
+  .tr-filter { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .tr-filter .wide { grid-column: 1 / -1; }
+  .tr-filter label { display: block; min-width: 0; }
+  .tr-filter label small { display: block; font-size: .66rem; color: #8e8e93; font-weight: 300; margin: 0 0 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tr-filter select { width: 100%; min-height: 44px; border-radius: 14px; border: 1px solid #e5e5ea; background-color: #fff; font-size: .86rem; font-weight: 300; padding: 6px 10px; }
+  .tr-filter select.on { border-color: #34C759; background-color: #EAF8EE; }
+  .tr-foot { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
+  .tr-foot span { font-size: .74rem; color: #8e8e93; font-weight: 300; }
+  .tr-foot button { border: 0; background: #f2f2f7; color: #34C759; border-radius: 999px; padding: 6px 12px; font-size: .74rem; font-weight: 400; }
+  .tr-search { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 14px; padding: 0 12px; border: 1px solid #e5e5ea; }
+  .tr-search svg.i { width: 18px; height: 18px; color: #8e8e93; flex: none; }
+  .tr-search input { flex: 1; min-width: 0; border: 0 !important; background: transparent !important; min-height: 44px; font-size: .9rem; font-weight: 300; padding: 0 !important; box-shadow: none !important; outline: none; }
+  .tr-search span { flex: none; font-size: .72rem; color: #8e8e93; font-weight: 300; }
+  .tr-more { margin-top: 4px; font-weight: 300 !important; }
+  .tr-more small { margin-left: 6px; }
+  /* 섞어 쓰는 도료 */
+  .mixbar { grid-column: 1 / -1; margin-top: 4px; padding: 6px 8px; border-radius: 12px; background: rgba(255,255,255,.75); border: 1px dashed #c7c7cc; }
+  .mixbar .mx-h { font-size: .68rem; color: #8e8e93; font-weight: 300; margin-bottom: 2px; }
+  .mixbar .mx-h small { font-size: .6rem; }
+  .mixbar .mx-r { display: grid; grid-template-columns: 1fr 54px 14px 46px 22px 30px; align-items: center; gap: 4px; padding: 3px 0; border-top: 1px solid #eee; }
+  .mixbar .mx-r:first-of-type { border-top: 0; }
+  .mixbar .mx-n { font-size: .8rem; font-weight: 300; word-break: break-all; }
+  .mixbar input { min-height: 34px !important; padding: 2px 4px !important; text-align: center; font-size: .9rem; border-radius: 10px; font-weight: 300 !important; }
+  .mixbar em { font-style: normal; font-size: .62rem; color: #8e8e93; }
+  .mixbar .mx-kg { text-align: right; font-size: .9rem; font-weight: 400; }
+  .mixbar button { width: 30px; height: 30px; border-radius: 50%; border: 0; background: #f2f2f7; color: #8e8e93; font-size: .8rem; padding: 0; }
+  .mx-tag { font-style: normal; font-size: .62em; color: #fff; background: #AF52DE; border-radius: 6px; padding: 0 5px; margin-left: 4px; white-space: nowrap; vertical-align: 1px; }
+  .mx-pc { font-style: normal; font-size: .75em; color: #AF52DE; }
+  .pk-mix { background: #F3E8FB !important; color: #8E3EC2 !important; margin-bottom: 8px; }
+  .pk-mix small { display: block; font-size: .66rem; opacity: .85; font-weight: 300; }
   /* 테스트 기록 간결 보기: 굵은 글씨 없이 모두 가는 글씨(Light) */
   #tbSheet .bf-top b, #tbSheet .bf-top small, #tbSheet .bf-row, #tbSheet .bf-row span, #tbSheet .tb-dft, #tbSheet .tb-res small, #tbSheet .tb-res div,
   #tbSheet .bf-chip, #tbSheet .bf-chip span, #tbSheet .btn, #tbSheet .btn small, #tbSheet .note { font-weight: 300 !important; }
+  #briefSheet .bf-top b, #briefSheet .bf-top small, #briefSheet .bf-row, #briefSheet .bf-row span, #briefSheet .bf-sum, #briefSheet .bf-sum span,
+  #briefSheet .bf-chip, #briefSheet .bf-chip span, #briefSheet .btn, #briefSheet .btn small, #briefSheet .note { font-weight: 300 !important; }
   .tb-use { background: #FFCC00 !important; color: #1c1c1e !important; }
   .tb-edit { background: #FF9500 !important; color: #fff !important; }
   #briefSheet .brief-card { top: 0; bottom: 0; max-height: none; height: 100%; border-radius: 0; display: flex; flex-direction: column; padding: calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)); font-size: var(--bf, 1rem); }
@@ -1148,7 +1181,7 @@
     <div class="eyebrow">JK GLOBAL</div>
     <h1>JK개발기록</h1>
     <p>Nhật ký phát triển JK</p>
-    <p class="app-ver">버전 <b id="appVer">v9.7</b> · Phiên bản</p>
+    <p class="app-ver">버전 <b id="appVer">v10.1</b> · Phiên bản</p>
   </div>
   <div class="ab-right"><button id="syncBtn" data-state="off" onclick="openSync()" aria-label="서버 동기화"><span class="sy-lbl">서버 동기화</span><svg class="i"><use href="#i-cloud"/></svg><i></i></button><div class="date" id="todayChip"></div><span class="fs-ctl pc-only"><button onclick="fsStep(-1)" aria-label="글자 작게">가−</button><button onclick="fsStep(1)" aria-label="글자 크게">가＋</button></span></div>
 </header>
@@ -1311,7 +1344,16 @@
       <button class="btn dark btn-col" onclick="openTestPick()"><svg class="i"><use href="#i-plus"/></svg>테스트 기록하기<small>Ghi thử nghiệm</small></button>
       <button class="btn light btn-col" onclick="openTestList()"><svg class="i"><use href="#i-search"/></svg>검색하기<small>Tìm bản ghi</small></button>
     </div>
-    <div id="testRecent" style="margin-top:10px"></div>
+    <div class="tr-filter">
+      <label><small>고객 · Khách hàng</small><select id="trC" onchange="trSet('c',this.value)"></select></label>
+      <label><small>모델 · Model</small><select id="trM" onchange="trSet('m',this.value)"></select></label>
+      <label><small>컬러 · Màu</small><select id="trCol" onchange="trSet('col',this.value)"></select></label>
+      <label><small>날짜 · Ngày</small><select id="trD" onchange="trSet('d',this.value)"></select></label>
+      <label class="wide"><small>기타 · Khác (결과 메모, 도료명, 부위, 목적…)</small>
+        <span class="tr-search"><svg class="i"><use href="#i-search"/></svg><input id="trQ" type="search" placeholder="예: 레벨링, SH-400, REAR" oninput="trLimit=60;refreshTestSection()"></span></label>
+      <div class="tr-foot wide"><span id="trCnt"></span><button type="button" id="trReset" onclick="trClear()">↺ 조건 지우기</button></div>
+    </div>
+    <div id="testRecent" style="margin-top:8px"></div>
   </section>
 
 </main>
@@ -1515,6 +1557,7 @@
       <textarea id="pkName" rows="1" autocapitalize="characters" oninput="this.value=this.value.toUpperCase().replace(/\n/g,' ');growName(this)"></textarea>
       <div class="pk-sfx" id="pkSfx"></div>
     </div>
+    <button class="btn block pk-mix" id="pkMix" onclick="pkApply(true)" style="display:none">＋ 섞어 넣기 <small id="pkMixSub">지금 도료와 섞어 쓰기</small></button>
     <div class="btns2">
       <button class="btn block act-cancel" style="background:var(--field)!important" onclick="closeOverlay()">취소</button>
       <button class="btn dark block" id="pkOk" onclick="pkApply()">넣기</button>
@@ -2431,14 +2474,14 @@ function openBrief() {
   const cards = [...document.querySelectorAll('#productBody .pcard')], groups = [];
   cards.forEach(c => {
     const ly = c.querySelector('.layer') ? c.querySelector('.layer').value : '';
-    const row = { type: (c.querySelector('.type') || {}).value || '', name: ((c.querySelector('.name') || {}).value || '').trim(), ratio: (c.querySelector('.ratio') || {}).value || '', kg: ((c.querySelector('.kg b') || {}).textContent || '').trim() };
+    const row = { mix: c.dataset.mix, type: (c.querySelector('.type') || {}).value || '', name: ((c.querySelector('.name') || {}).value || '').trim(), ratio: (c.querySelector('.ratio') || {}).value || '', kg: ((c.querySelector('.kg b') || {}).textContent || '').trim() };
     if (!row.name) return;
     let g = groups[groups.length - 1];
     if (!g || g.ly !== ly) { g = { ly, rows: [] }; groups.push(g); }
     g.rows.push(row);
   });
   let tot = 0;
-  $('bfBody').innerHTML = groups.length ? groups.map(g => `<div class="bf-ly"><span class="bf-chip" style="background:${LY_COLOR[g.ly] || '#8e8e93'}">${[...String(g.ly)].map(ch => `<span>${esc(ch)}</span>`).join('')}</span><div class="bf-rows">${g.rows.map(r => { tot += parseFloat(r.kg) || 0; return `<div class="bf-row"><span class="t">${esc(r.type)}</span><span class="n">${esc(r.name)}</span><span class="r">${esc(r.ratio)}</span><span class="k">${esc(r.kg)}KG</span></div>`; }).join('')}</div></div>`).join('')
+  $('bfBody').innerHTML = groups.length ? groups.map(g => `<div class="bf-ly"><span class="bf-chip" style="background:${LY_COLOR[g.ly] || '#8e8e93'}">${[...String(g.ly)].map(ch => `<span>${esc(ch)}</span>`).join('')}</span><div class="bf-rows">${g.rows.map(r => { tot += parseFloat(r.kg) || 0; return `<div class="bf-row"><span class="t">${esc(r.type)}</span><span class="n">${mixHtml(r.name, r.mix)}</span><span class="r">${esc(r.ratio)}</span><span class="k">${esc(r.kg)}KG</span></div>`; }).join('')}</div></div>`).join('')
       + `<div class="bf-sum"><span>합계 · Tổng (${cards.length}줄)</span><span>${Math.round(tot * 100) / 100} KG</span></div>`
     : '<p class="note">제품이 없습니다.</p>';
   showOverlay('briefSheet');
@@ -2694,6 +2737,7 @@ function addRow(data = {layer:'', type:'PAINT', name:'', ratio:100}, beforeNode 
   const div = document.createElement('div');
   div.className = 'pcard' + (layer ? ' L-' + layer : '');
   if (data.tint) div.dataset.tint = data.tint;
+  if (Array.isArray(data.mix) && data.mix.length) div.dataset.mix = data.mix.join(',');
   div.innerHTML = `
     <div class="top">
       <select class="layer" onchange="onLayerChange(this)">
@@ -2706,7 +2750,7 @@ function addRow(data = {layer:'', type:'PAINT', name:'', ratio:100}, beforeNode 
       <button type="button" class="pk-btn" onclick="pkOpen(this)" aria-label="목록에서 고르기"><svg class="i"><use href="#i-list"/></svg></button>
       <button class="del" onclick="removeRow(this)" aria-label="삭제">✕</button>
     </div>
-    <textarea class="name" rows="1" placeholder="제품명 / Tên sản phẩm" oninput="growName(this)"${data.tint ? ` style="color:${tintHex(data.tint)}"` : ''}>${esc(data.name)}</textarea>${data.tint ? `<span class="p-tint" style="background:${tintHex(data.tint)}">${esc(data.tint)}</span>` : ''}
+    <textarea class="name" rows="1" placeholder="제품명 / Tên sản phẩm" oninput="growName(this);mixRender(this.closest('.pcard'))"${data.tint ? ` style="color:${tintHex(data.tint)}"` : ''}>${esc(data.name)}</textarea>${data.tint ? `<span class="p-tint" style="background:${tintHex(data.tint)}">${esc(data.tint)}</span>` : ''}
     <div class="bottom">
       <div class="ratio-wrap"><span>RATIO</span>
         <input type="number" class="ratio" inputmode="decimal" value="${esc(data.ratio)}" oninput="recalcRow(this.closest('.pcard'))">
@@ -2716,8 +2760,64 @@ function addRow(data = {layer:'', type:'PAINT', name:'', ratio:100}, beforeNode 
   if (beforeNode) $('productBody').insertBefore(div, beforeNode);
   else $('productBody').appendChild(div);
   growName(div.querySelector('.name'));
+  mixRender(div);
   recalcRow(div);
   return div;
+}
+/* ===== 두 가지 이상 섞어 쓰는 도료 (예: 신나 2종) =====
+   제품명 칸에 'A + B' 처럼 ' + ' 로 이어서 적음. RATIO는 섞은 전체 양.
+   섞는 몫(기본 똑같이)은 카드 아래 '섞기' 줄에서 바꿈 → 주문 KG는 도료마다 따로 나뉨 */
+const MIX_SEP = /\s+\+\s+/;
+function mixNames(n) { return String(n || '').split(MIX_SEP).map(x => x.trim()).filter(Boolean); }
+function mixParts(n, parts) {
+  const k = mixNames(n).length;
+  let a = (Array.isArray(parts) ? parts : String(parts || '').split(',')).map(Number).filter(x => x >= 0 && isFinite(x));
+  if (a.length !== k || !a.some(x => x > 0)) a = Array(k).fill(Math.round(1000 / k) / 10);
+  return a;
+}
+function mixHtml(name, parts) {
+  const ns = mixNames(name);
+  if (ns.length < 2) return esc(name);
+  const ps = mixParts(name, parts), sum = ps.reduce((a, b) => a + b, 0);
+  const eq = ps.every(x => Math.abs(x - ps[0]) < 0.01);
+  return ns.map((n, i) => (i ? '<br>+ ' : '') + esc(n) + (eq ? '' : ` <i class="mx-pc">${Math.round(ps[i] / sum * 100)}%</i>`)).join('') + ' <i class="mx-tag">섞어 쓰기</i>';
+}
+function mixRender(card) {
+  if (!card || !card.classList.contains('pcard')) return;
+  const ta = card.querySelector('.name'), ns = mixNames(ta.value);
+  let bar = card.querySelector('.mixbar');
+  if (ns.length < 2) { if (bar) bar.remove(); delete card.dataset.mix; return; }
+  const ps = mixParts(ta.value, card.dataset.mix);
+  card.dataset.mix = ps.join(',');
+  if (!bar) { bar = document.createElement('div'); bar.className = 'mixbar'; card.appendChild(bar); }
+  bar.innerHTML = `<div class="mx-h">섞어 쓰기 <small>Pha trộn</small> · RATIO는 섞은 전체 양, 몫은 %로</div>` + ns.map((n, i) => `<div class="mx-r">
+      <span class="mx-n">${esc(n)}</span>
+      <input type="number" inputmode="decimal" value="${ps[i]}" oninput="mixPart(this,${i})" aria-label="섞는 몫"><em>%</em>
+      <b class="mx-kg">0</b><em>KG</em>
+      <button type="button" onclick="mixDel(this,${i})" aria-label="빼기">✕</button></div>`).join('');
+  mixKg(card);
+}
+function mixKg(card) {
+  const bar = card.querySelector('.mixbar'); if (!bar) return;
+  const ps = mixParts(card.querySelector('.name').value, card.dataset.mix), sum = ps.reduce((a, b) => a + b, 0) || 1;
+  const ratio = parseFloat(card.querySelector('.ratio').value) || 0, tot = baseFor(card.querySelector('.layer').value) * ratio / 100;
+  bar.querySelectorAll('.mx-kg').forEach((b, i) => b.textContent = fmtKg(tot * ps[i] / sum));
+}
+function mixPart(inp, i) {
+  const card = inp.closest('.pcard'), ps = mixParts(card.querySelector('.name').value, card.dataset.mix);
+  ps[i] = Math.max(0, parseFloat(inp.value) || 0);
+  if (ps.length === 2 && ps[i] <= 100) {              // 2가지면 나머지는 자동으로 100에서 뺀 값 (70 → 30)
+    const j = 1 - i; ps[j] = Math.round((100 - ps[i]) * 10) / 10;
+    const o = card.querySelectorAll('.mixbar input')[j]; if (o) o.value = ps[j];
+  }
+  card.dataset.mix = ps.join(','); mixKg(card);
+}
+function mixDel(btn, i) {
+  const card = btn.closest('.pcard'), ta = card.querySelector('.name');
+  const ns = mixNames(ta.value), ps = mixParts(ta.value, card.dataset.mix);
+  ns.splice(i, 1); ps.splice(i, 1);
+  ta.value = ns.join(' + '); card.dataset.mix = ps.join(',');
+  growName(ta); mixRender(card); recalcRow(card);
 }
 /* 긴 제품명 칸을 글자 길이에 맞춰 아래로 자동으로 늘림 */
 function growName(t) {
@@ -2796,6 +2896,7 @@ function recalcRow(card) {
   card.querySelector('.kg b').textContent = fmtKg(baseFor(layer) * ratio / 100);
   card.querySelector('.kg .t').textContent = own ? '자동 KG · 기준 ' + fmtKg(layerBase[layer]) : '자동 KG';
   card.classList.toggle('own-base', own);
+  mixKg(card);
 }
 function recalcAll() {
   document.querySelectorAll('.pcard').forEach(recalcRow);
@@ -2813,7 +2914,8 @@ function readProducts(skipEmpty = true) {
       type: c.querySelector('.type').value,
       name,
       ratio: parseFloat(c.querySelector('.ratio').value) || 0,
-      ...(c.dataset.tint ? { tint: c.dataset.tint } : {})
+      ...(c.dataset.tint ? { tint: c.dataset.tint } : {}),
+      ...(mixNames(name).length > 1 ? { mix: mixParts(name, c.dataset.mix) } : {})
     });
   });
   return list;
@@ -2834,12 +2936,16 @@ function getCalculatedData(includeExcluded) {
   const base = getBase() || 15;
   const sumMap = {};
   readProducts().forEach(p => {
-    if (!includeExcluded && pvExcluded.has(p.name)) return;
-    const qty = baseFor(p.layer) * p.ratio / 100;
-    if (!sumMap[p.name]) sumMap[p.name] = { qty: 0, layers: new Set(), type: p.type, tint: p.tint || '' };
-    else if (sumMap[p.name].tint !== (p.tint || '')) sumMap[p.name].tint = '';
-    sumMap[p.name].qty += qty;
-    if (p.layer) sumMap[p.name].layers.add(p.layer);
+    const all = baseFor(p.layer) * p.ratio / 100;
+    const ns = mixNames(p.name), ps = mixParts(p.name, p.mix), sum = ps.reduce((a, b) => a + b, 0) || 1;
+    ns.forEach((name, i) => {                       // 섞어 쓰는 도료는 몫대로 나눠서 각각 주문
+      if (!includeExcluded && pvExcluded.has(name)) return;
+      const qty = ns.length > 1 ? all * ps[i] / sum : all;
+      if (!sumMap[name]) sumMap[name] = { qty: 0, layers: new Set(), type: p.type, tint: p.tint || '' };
+      else if (sumMap[name].tint !== (p.tint || '')) sumMap[name].tint = '';
+      sumMap[name].qty += qty;
+      if (p.layer) sumMap[name].layers.add(p.layer);
+    });
   });
   return sumMap;
 }
@@ -4435,6 +4541,7 @@ function parseSpec(lines, known = []) {
 
   /* 2) 제품 줄: [LAYER] TYPE 제품명 RATIO ... */
   const rows = [];
+  let pendMix = null;
   lines.forEach((l, i) => {
     if (i <= hIdx) return;
     if (i > tIdx && tIdx >= 0 || tIdx < 0) {
@@ -4444,7 +4551,7 @@ function parseSpec(lines, known = []) {
       const bm = l.text.match(/(\d)\s*BOOTH/i);
       if (dft || bm) conds.push({ ref: rows.length, dft, booth: bm ? bm[1] : '' });   // ref: 이 줄 이전까지의 제품 수
     }
-    let toks = l.text.replace(/[|¦]/g, ' ').trim().split(/\s+/).filter(Boolean);
+    let toks = l.text.replace(/[|¦]/g, ' ').trim().split(/\s+/).filter(t => t && !/^[\[\]{}()|¦.,:;~_\-]+$/.test(t));
     if (toks.length < 2) return;
     let hint = null;
     const first = toks[0].toUpperCase();
@@ -4458,8 +4565,26 @@ function parseSpec(lines, known = []) {
       const L = lm[1];
       hint = (L === 'PR' || L === 'PRIMER' || L === 'BC') && num ? 'BC' + num : L;
     }
+    // 합쳐진 칸 글자가 엉뚱하게 읽혀 앞에 붙은 짧은 조각(예: 'ec HARDENER', 'ac HARDENER') 떼기
+    if (!matchType(toks[0]) && toks.length > 2 && toks[0].length <= 3 && matchType(toks[1])) {
+      if (!hint && /^[BE8][CG]$/i.test(toks[0])) hint = 'BC';
+      toks = toks.slice(1);
+    }
     const type = matchType(toks[0]);
-    if (!type) return;
+    if (!type) {
+      /* 한 칸에 도료 이름이 두 줄 (신나 2종 섞어 쓰기 등): 구분(TYPE) 없이 이름만 있는 줄 → 위/아래 제품과 섞기 */
+      const nt = [], rr = [];
+      toks.forEach(t => { if (/^\d{1,3}(\.\d+)?$/.test(t) && parseFloat(t) <= 400 && nt.length) rr.push(parseFloat(t)); else if (!rr.length) nt.push(t); });
+      const raw = nt.join(' ');
+      if (i > tIdx && tIdx >= 0 && /#/.test(raw) && /^[A-Z]/i.test(raw) && raw.replace(/\s/g, '').length >= 8 && nt.length >= 2) {
+        const nm = correctName(fixHash(cleanName(raw)), known), prev = rows[rows.length - 1];
+        if (prev && prev.line === i - 1 && (prev.noRatio || rr.length && !prev.mixed)) {
+          prev.name += ' + ' + nm; prev.mixed = true;
+          if (prev.noRatio && rr.length) { prev.ratio = rr[0]; prev.noRatio = false; }
+        } else pendMix = { name: nm, line: i, ratio: rr[0] };
+      }
+      return;
+    }
     if (/TYPE/i.test(toks[1] || '')) return; // 'PAINT TYPE' 헤더줄
     const rest = toks.slice(1);
     let nameToks = [], ratio = null;
@@ -4470,8 +4595,14 @@ function parseSpec(lines, known = []) {
     }
     if (!nameToks.length) return;
     let name = fixHash(cleanName(nameToks.join(' ')));
-    const fixed = correctName(name, known);
-    rows.push({ type, name: fixed, fixedFrom: fixed !== name ? name : '', ratio: ratio ?? 100, hint });
+    let fixed = correctName(name, known);
+    const row = { type, name: fixed, fixedFrom: fixed !== name ? name : '', ratio: ratio ?? 100, hint, line: i, noRatio: ratio == null };
+    if (pendMix && pendMix.line === i - 1) {           // 바로 윗줄에 이름만 있던 도료 → 이 칸과 섞어 쓰기
+      row.name = pendMix.name + ' + ' + row.name; row.mixed = true;
+      if (row.noRatio && pendMix.ratio != null) { row.ratio = pendMix.ratio; row.noRatio = false; }
+    }
+    pendMix = null;
+    rows.push(row);
     const c = conds[conds.length - 1];
     if (c && c.ref === rows.length - 1) c.self = true;       // 제품 줄과 같은 줄에 있던 값
   });
@@ -6076,6 +6207,7 @@ function guessType(n) {
 async function pkCollect() {
   const map = {};
   const add = (name, type, t) => {
+    if (mixNames(name).length > 1) { mixNames(name).forEach(n => add(n, type, t)); return; }
     name = String(name || '').trim().toUpperCase().replace(/\s+/g, ' ');
     if (!name || name.length < 2) return;
     const k = pnKey(name);
@@ -6108,7 +6240,10 @@ async function pkOpen(btn) {
   pk.all = await pkCollect();
   $('pkQ').value = '';
   $('pkEdit').style.display = 'none';
-  $('pkName').value = (ta && ta.value.trim()) || '';
+  pk.cur = (ta && ta.value.trim()) || '';
+  $('pkMix').style.display = pk.cur ? '' : 'none';
+  $('pkMixSub').textContent = pk.cur ? '지금: ' + mixNames(pk.cur).join(' + ') + ' 에 더하기' : '';
+  $('pkName').value = mixNames(pk.cur).length > 1 ? '' : pk.cur;
   if ($('pkName').value) pkSelect($('pkName').value, true);
   pkRender();
   showOverlay('pkAct');
@@ -6153,10 +6288,21 @@ function pkSfx(s) {
   t.value = pkBase(pk.pick || t.value) + s; growName(t);
   t.focus(); t.setSelectionRange(t.value.length, t.value.length);
 }
-function pkApply() {
+function pkApply(mix) {
   const name = $('pkName').value.trim().toUpperCase();
   if (!name) { toast('도료를 고르거나 이름을 입력하세요'); return; }
   const { ta, sel } = pkBox(pk.btn);
+  if (mix) {
+    const ns = mixNames(ta.value);
+    if (ns.some(n => pnKey(n) === pnKey(name))) { toast('이미 들어 있는 도료입니다. 목록에서 섞을 다른 도료를 고르세요'); return; }
+    closeOverlay();
+    const box = ta.closest('.pcard');
+    ta.value = [...ns, name].join(' + ');
+    if (box) delete box.dataset.mix;                 // 몫은 다시 똑같이 나눔
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    toast('섞어 쓰기로 넣었습니다. 몫(%)은 카드 아래에서 바꿀 수 있습니다');
+    return;
+  }
   const type = pk.pick && pnKey(pkBase(pk.pick)) === pnKey(pkBase(name)) ? pk.btn.dataset.pt : '';
   closeOverlay();
   ta.value = name;
@@ -6798,10 +6944,40 @@ function testCard(t) {
       ${t.memo ? `<span>${esc(t.memo)}</span>` : ''}${byTag(t)}</div>
     <svg class="i"><use href="#i-chev"/></svg></div>`;
 }
+let trLimit = 60;
+const tr = { c: '', m: '', col: '', d: '' };
+function trSet(k, v) { tr[k] = v; trLimit = 60; refreshTestSection(); }
+function trClear() { tr.c = tr.m = tr.col = tr.d = ''; if ($('trQ')) $('trQ').value = ''; trLimit = 60; refreshTestSection(); }
+/* 고객·모델·컬러·날짜 고르기: 다른 조건에 맞는 기록 안에서만 목록을 보여 줌 */
+function trPass(t, except) {
+  return (except === 'c' || !tr.c || normCust(t.customer) === tr.c) && (except === 'm' || !tr.m || (t.model || '') === tr.m) &&
+    (except === 'col' || !tr.col || (t.color || '').toUpperCase() === tr.col) && (except === 'd' || !tr.d || (t.testDate || '') === tr.d);
+}
+function trFill(id, key, all, vals, label, show) {
+  const el = $(id); if (!el) return;
+  const cnt = {}; vals.forEach(v => { if (v) cnt[v] = (cnt[v] || 0) + 1; });
+  let keys = Object.keys(cnt);
+  keys = key === 'd' ? keys.sort().reverse() : keys.sort();
+  if (tr[key] && !cnt[tr[key]]) keys.unshift(tr[key]);
+  el.innerHTML = `<option value="">전체 ${label}</option>` + keys.map(k => `<option value="${esc(k)}" ${k === tr[key] ? 'selected' : ''}>${esc(show ? show(k) : k)} (${cnt[k] || 0})</option>`).join('');
+  el.classList.toggle('on', !!tr[key]);
+}
 async function refreshTestSection() {
   const list = (await testLoadAll()).slice().sort((a, b) => (b.testDate + b.createdAt).localeCompare(a.testDate + a.createdAt));
   $('testCount').textContent = list.length || '';
-  $('testRecent').innerHTML = list.slice(0, 3).map(testCard).join('');
+  // 엑셀로 가져온 기록까지 모두 (최신순). 많으면 60건씩 더 보기
+  const q = $('trQ') ? $('trQ').value : '';
+  trFill('trC', 'c', list, list.filter(t => trPass(t, 'c')).map(t => normCust(t.customer)), '고객');
+  trFill('trM', 'm', list, list.filter(t => trPass(t, 'm')).map(t => t.model || ''), '모델');
+  trFill('trCol', 'col', list, list.filter(t => trPass(t, 'col')).map(t => (t.color || '').toUpperCase()), '컬러', k => KNAME[k] ? k + ' ' + KNAME[k] : k);
+  trFill('trD', 'd', list, list.filter(t => trPass(t, 'd')).map(t => t.testDate || ''), '날짜', k => k.replace(/-/g, '.'));
+  const hit = testQuery(list.filter(t => trPass(t)), q);
+  const any = q.trim() || tr.c || tr.m || tr.col || tr.d;
+  $('trCnt').textContent = any ? '찾은 기록 ' + hit.length + ' / ' + list.length + '건' : '전체 ' + list.length + '건';
+  $('trReset').style.visibility = any ? 'visible' : 'hidden';
+  $('testRecent').innerHTML = hit.length
+    ? hit.slice(0, trLimit).map(testCard).join('') + (hit.length > trLimit ? `<button class="btn light block tr-more" onclick="trLimit+=60;refreshTestSection()">더 보기 (${hit.length - trLimit}건 남음)<small>Xem thêm</small></button>` : '')
+    : `<div class="lib-empty">${list.length ? '조건에 맞는 기록이 없습니다' : '아직 테스트 기록이 없습니다'}</div>`;
   if (ovStack.includes('tlSheet')) renderTestList();
 }
 async function openTestById(id) {
@@ -6825,7 +7001,7 @@ function openTestBrief(t) {
     const rows = items.filter(i => i.layer === L);
     return `<div class="bf-ly"><span class="bf-chip" style="background:${LY_COLOR[L] || '#8e8e93'}">${[...L].map(ch => `<span>${esc(ch)}</span>`).join('')}</span><div class="bf-rows">
       ${c.dft ? `<div><span class="tb-dft">도막 두께 ${esc(c.dft)}㎛</span></div>` : ''}
-      ${rows.map(r => `<div class="bf-row" style="grid-template-columns:4.4em 1fr 2.6em"><span class="t">${esc(r.type)}</span><span class="n">${esc(r.name)}</span><span class="r">${esc(r.ratio)}</span></div>`).join('')}</div></div>`;
+      ${rows.map(r => `<div class="bf-row" style="grid-template-columns:4.4em 1fr 2.6em"><span class="t">${esc(r.type)}</span><span class="n">${mixHtml(r.name, r.mix)}</span><span class="r">${esc(r.ratio)}</span></div>`).join('')}</div></div>`;
   }).join('');
   if (!Ls.length) html = '<p class="note">도료 내용이 없습니다.</p>';
   const memo = fixText(t.memo || '').trim();
@@ -6884,23 +7060,28 @@ function renderTestList() {
   fillSelect('tlColor', uniq(tlFiltered('color').map(r => r.color)), tl.color);
   $('tlSort').querySelector('span').textContent = tl.asc ? '오래된순' : '최신순';
   // 검색어를 띄어쓰기로 나눠 모두 들어 있는 기록만 (예: "모베이스 A38 블랙 12월 14일")
-  const raw = $('tlQ').value.trim();
+  const list = testQuery(tlFiltered(), $('tlQ').value)
+    .sort((a, b) => { const c = ((a.testDate || '') + a.createdAt).localeCompare((b.testDate || '') + b.createdAt); return tl.asc ? c : -c; });
+  $('tlCount').textContent = list.length + '/' + testCache.length;
+  tlCurrent = list;
+  $('tlXlsx').querySelector('span').textContent = `보이는 기록 ${list.length}건 엑셀로 출력 (1건 = 1시트)`;
+  $('tlList').innerHTML = list.length ? list.map(testCard).join('') : '<div class="lib-empty"><b>0</b>조건에 맞는 기록이 없습니다</div>';
+}
+/* 검색어를 띄어쓰기로 나눠 모두 들어 있는 기록만 (예: "모베이스 A38 블랙 12월 14일") */
+function testQuery(src, rawQ) {
+  const raw = String(rawQ || '').trim();
   const dq = [];          // 날짜 검색어 (12월 14일 / 12.14 / 12/14 / 1214)
   const rest = raw.replace(/(\d{1,2})\s*월\s*(\d{1,2})\s*일?/g, (m, a, b) => { dq.push(String(a).padStart(2, '0') + String(b).padStart(2, '0')); return ' '; })
     .replace(/\b(\d{1,2})[./](\d{1,2})\b/g, (m, a, b) => { dq.push(String(a).padStart(2, '0') + String(b).padStart(2, '0')); return ' '; });
   const toks = rest.split(/\s+/).filter(Boolean).map(w => (CUST_MAP[w.replace(/\s/g, '').toUpperCase()] || KCOLOR[w] || normQuery(w)).toUpperCase().replace(/\s+/g, ''));
-  const list = tlFiltered().filter(t => {
+  return src.filter(t => {
     if (!toks.length && !dq.length) return true;
     const d = t.testDate || '', md = d.slice(5).replace('-', '');
     if (dq.length && !dq.every(x => md === x || d.replace(/-/g, '').endsWith(x))) return false;
     const col = caGet(t.customer, t.model, t.color) || t.color || '';
     const hay = [t.memo, t.customer, normCust(t.customer), t.model, t.color, col, KNAME[col] || '', KNAME[t.color] || '', t.item, t.purpose, d, d.replace(/-/g, ''), d.slice(5).replace('-', '.'), md, ...(t.items || []).map(i => i.name + '|' + (i.specName || ''))].join('|').toUpperCase().replace(/\s+/g, '');
     return toks.every(q => hay.includes(q));
-  }).sort((a, b) => { const c = ((a.testDate || '') + a.createdAt).localeCompare((b.testDate || '') + b.createdAt); return tl.asc ? c : -c; });
-  $('tlCount').textContent = list.length + '/' + testCache.length;
-  tlCurrent = list;
-  $('tlXlsx').querySelector('span').textContent = `보이는 기록 ${list.length}건 엑셀로 출력 (1건 = 1시트)`;
-  $('tlList').innerHTML = list.length ? list.map(testCard).join('') : '<div class="lib-empty"><b>0</b>조건에 맞는 기록이 없습니다</div>';
+  });
 }
 
 /* ================== 상단 요약 카드 ================== */
@@ -6918,7 +7099,7 @@ function updateStats() {
     $('stItemsSub').textContent = '레이어 ' + layers.size + '개';
     $('stKg').innerHTML = fmtKg(kg) + '<small>KG</small>';
     $('stKgSub').textContent = edited ? '수정 ' + edited + '건 반영' : '자동 계산';
-    document.querySelectorAll('#productBody .pcard').forEach(c => c.classList.toggle('excluded', pvExcluded.has(c.querySelector('.name').value.trim())));
+    document.querySelectorAll('#productBody .pcard').forEach(c => c.classList.toggle('excluded', mixNames(c.querySelector('.name').value).every(n => pvExcluded.has(n))));
     $('stCans').innerHTML = (Number.isInteger(cans) ? cans : cans.toFixed(1)) + '<small>통</small>';
   });
 }
