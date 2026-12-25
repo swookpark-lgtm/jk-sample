@@ -1115,6 +1115,20 @@
   .act-x { top: 10px; right: 10px; }
   .act-card:has(> .act-x) > :nth-child(2) { padding-right: 40px; }
   @media (max-width: 999px) { #tbSheet .brief-card, #briefSheet .brief-card { left: 0; right: 0; max-width: none; } .act-x, .tb-x { display: none; } #tbTop { padding-right: 0; } .act-card:has(> .act-x) > :nth-child(2) { padding-right: 0; } }
+  /* 테스트 기록 삭제 (폰: 왼쪽 밀기 / 웹: 삭제 버튼) */
+  .tsw { position: relative; margin-bottom: 8px; border-radius: 18px; overflow: hidden; }
+  .tsw > .tl-item { position: relative; z-index: 1; margin-bottom: 0; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+  .tsw:not(.sw-on) > .tsw-del { visibility: hidden; }
+  .tsw-del { position: absolute; top: 0; right: 0; bottom: 0; width: 120px; padding-left: 24px; border: 0; background: #FF3B30; color: #fff; font-size: .85rem; font-weight: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .tsw-del .i { width: 20px; height: 20px; }
+  .tsw-del small { font-size: .6rem; opacity: .85; font-weight: 300; }
+  .tl-item .tl-r { display: flex; align-items: center; gap: 6px; }
+  .tl-item .tl-r > svg.i { width: 16px; height: 16px; color: #c7c7cc; }
+  .tl-delb { display: none; align-items: center; gap: 4px; border: 1px solid #ffd0cc; background: #fff5f4; color: #FF3B30; border-radius: 999px; padding: 6px 10px; font-size: .74rem; cursor: pointer; }
+  .tl-item .tl-delb svg.i { width: 14px; height: 14px; color: currentColor; }
+  .tl-delb em { font-style: normal; }
+  .tl-delb:hover { background: #FF3B30; color: #fff; }
+  @media (min-width: 1000px) { .tl-delb { display: inline-flex; } .tsw-del { display: none; } .tl-item { grid-template-columns: 56px 1fr auto; } }
   /* 섞어 쓰는 도료 */
   .mixbar { grid-column: 1 / -1; margin-top: 4px; padding: 6px 8px; border-radius: 12px; background: rgba(255,255,255,.75); border: 1px dashed #c7c7cc; }
   .mixbar .mx-h { font-size: .68rem; color: #8e8e93; font-weight: 300; margin-bottom: 2px; }
@@ -1195,7 +1209,7 @@
     <div class="eyebrow">JK GLOBAL</div>
     <h1>JK개발기록</h1>
     <p>Nhật ký phát triển JK</p>
-    <p class="app-ver">버전 <b id="appVer">v10.5</b> · Phiên bản</p>
+    <p class="app-ver">버전 <b id="appVer">v10.6</b> · Phiên bản</p>
   </div>
   <div class="ab-right"><button id="syncBtn" data-state="off" onclick="openSync()" aria-label="서버 동기화"><span class="sy-lbl">서버 동기화</span><svg class="i"><use href="#i-cloud"/></svg><i></i></button><div class="date" id="todayChip"></div><span class="fs-ctl pc-only"><button onclick="fsStep(-1)" aria-label="글자 작게">가−</button><button onclick="fsStep(1)" aria-label="글자 크게">가＋</button></span></div>
 </header>
@@ -5426,6 +5440,58 @@ async function reportTest() {
   }
   await exportTestsXlsx([JSON.parse(JSON.stringify(te))], '고객 보고용 엑셀을 만들었습니다');
 }
+/* ===== 테스트 기록 삭제: 웹은 [삭제] 버튼, 폰은 왼쪽으로 밀기 · 지운 뒤 [되돌리기] 가능 ===== */
+let tswMoved = false, tswOpen = null;
+async function testDelById(id) {
+  if (!testCache.length) await testLoadAll();
+  const t = testCache.find(x => x.id === id); if (!t) return;
+  const keep = JSON.parse(JSON.stringify(t));
+  await specTx('readwrite', st => st.delete(id), 'tests');
+  tswOpen = null;
+  await refreshTestSection();
+  if (ovStack.includes('tlSheet')) renderTestList();
+  const label = [(t.testDate || '').replace(/-/g, '.'), normCust(t.customer), t.model, t.color].filter(Boolean).join(' ');
+  snack('삭제했습니다: ' + label, '되돌리기', async () => { await specTx('readwrite', st => st.put(keep), 'tests'); await refreshTestSection(); if (ovStack.includes('tlSheet')) renderTestList(); toast('되돌렸습니다'); });
+}
+(function tswInit() {
+  const REVEAL = 96;
+  let fg = null, sx = 0, sy = 0, dx = 0, base = 0, mode = null, pid = null;
+  const set = (el, x, anim) => {
+    el.style.transition = anim ? 'transform .2s ease' : 'none'; el.style.transform = x ? `translateX(${x}px)` : '';
+    const w = el.parentElement; clearTimeout(w._swT);
+    if (x) w.classList.add('sw-on'); else w._swT = setTimeout(() => w.classList.remove('sw-on'), anim ? 220 : 0);
+  };
+  document.addEventListener('pointerdown', e => {
+    const it = e.target.closest('.tsw > .tl-item');
+    if (tswOpen && tswOpen !== it && !e.target.closest('.tsw-del')) { set(tswOpen, 0, true); tswOpen = null; }
+    if (!it || !isNarrow()) { fg = null; return; }
+    fg = it; pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; mode = null; tswMoved = false;
+    base = tswOpen === it ? -REVEAL : 0;
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (!fg || e.pointerId !== pid) return;
+    const mx = e.clientX - sx, my = e.clientY - sy;
+    if (!mode) {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      mode = Math.abs(mx) > Math.abs(my) * 1.2 ? 'h' : 'v';
+      if (mode === 'h') { tswMoved = true; try { fg.setPointerCapture(pid); } catch (err) {} }
+    }
+    if (mode !== 'h') return;
+    dx = Math.min(0, base + mx); set(fg, dx, false);
+  }, true);
+  const end = e => {
+    if (!fg || e.pointerId !== pid) return;
+    const el = fg; fg = null;
+    if (mode !== 'h') { if (tswOpen === el && !tswMoved) { set(el, 0, true); tswOpen = null; tswMoved = true; setTimeout(() => tswMoved = false, 50); } return; }
+    const w = el.offsetWidth;
+    if (dx < -w * 0.5) { set(el, -w, true); tswOpen = null; const id = el.dataset.id; setTimeout(() => testDelById(id), 180); }   // 끝까지 밀면 바로 삭제
+    else if (dx < -REVEAL / 2) { set(el, -REVEAL, true); tswOpen = el; }                                                              // 반쯤: [삭제] 버튼 보이기
+    else { set(el, 0, true); if (tswOpen === el) tswOpen = null; }
+    setTimeout(() => tswMoved = false, 50);
+  };
+  document.addEventListener('pointerup', end, true);
+  document.addEventListener('pointercancel', end, true);
+})();
 async function deleteTest() {
   if (!te || !te.id) return;
   if (!confirm('이 테스트 기록을 삭제할까요?')) return;
@@ -6965,12 +7031,13 @@ async function buildWorkXlsx(list) {
 
 function testCard(t) {
   const n = teChanges(t);
-  return `<div class="tl-item" data-id="${esc(t.id)}" onclick="openTestById(this.dataset.id)">
+  return `<div class="tsw" data-id="${esc(t.id)}"><button type="button" class="tsw-del" onclick="testDelById(this.parentElement.dataset.id)"><svg class="i"><use href="#i-trash"/></svg>삭제<small>Xóa</small></button>
+  <div class="tl-item" data-id="${esc(t.id)}" onclick="if(!tswMoved)openTestById(this.dataset.id)">
     <div class="dbox"><div class="d">${esc((t.testDate || '').slice(5).replace('-', '.'))}</div><div class="yy">${esc((t.testDate || '').slice(0, 4))}</div></div>
     <div style="min-width:0"><b>${esc(normCust(t.customer) || '-')}</b><span>${esc([t.model, t.color].filter(Boolean).join(' · ') || '-')}</span>
       <span>${t.specDate ? '사양서 ' + esc(t.specDate.slice(5).replace('-', '.')) + ' · ' : ''}<span class="chgc" style="display:inline">${n ? '변경 ' + n + '건' : '변경 없음'}</span></span>
       ${t.memo ? `<span>${esc(t.memo)}</span>` : ''}${byTag(t)}</div>
-    <svg class="i"><use href="#i-chev"/></svg></div>`;
+    <span class="tl-r"><button type="button" class="tl-delb" title="이 기록 삭제" onclick="event.stopPropagation();testDelById('${esc(t.id)}')"><svg class="i"><use href="#i-trash"/></svg><em>삭제</em></button><svg class="i"><use href="#i-chev"/></svg></span></div></div>`;
 }
 let trLimit = 60, trCurrent = [];
 const tr = { c: '', m: '', col: '', d: '' };
